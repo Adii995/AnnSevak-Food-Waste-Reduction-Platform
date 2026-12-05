@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pending Organizations | AnnSavak</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ---------- Base ---------- */
+        :root {
+            --green-900: #0d3f2c;
+            --green-800: #145a3d;
+            --green-700: #2a7a4f;
+            --green-200: #cfe3c3;
+            --green-100: #e4efdb;
+            --green-50: #f0f6ec;
+            --amber-bg: #fff4d6;
+            --amber-text: #8a5a00;
+            --amber-dot: #e8a317;
+            --red: #c0392b;
+            --red-bg: #fdecea;
+            --ink: #14281f;
+            --muted: #63726b;
+            --line: #e6ece8;
+            --page: #f3f7f2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+            color: var(--ink);
+            background: var(--page);
+        }
+
+        a {
+            color: var(--green-800);
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--green-700);
+            outline-offset: 2px;
+        }
+
+        /* ---------- Top bar ---------- */
+        .topbar {
+            background: linear-gradient(90deg, var(--green-900), #124d37);
+            color: #fff;
+        }
+
+        .topbar-inner {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px 8px 10px;
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: background 0.2s;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .back-link svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .topbar-brand {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+        }
+
+        .topbar-brand span {
+            color: #a9d08a;
+        }
+
+        /* ---------- Page header ---------- */
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 32px 28px 56px;
+        }
+
+        .page-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .page-head h1 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .count {
+            min-width: 34px;
+            padding: 4px 12px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0;
+            color: var(--amber-text);
+            background: var(--amber-bg);
+            border-radius: 999px;
+        }
+
+        .page-head p {
+            margin-top: 6px;
+            color: var(--muted);
+        }
+
+        .search {
+            position: relative;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .search svg {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            width: 18px;
+            height: 18px;
+            transform: translateY(-50%);
+            color: var(--muted);
+            pointer-events: none;
+        }
+
+        .search input {
+            width: 100%;
+            height: 48px;
+            padding: 0 16px 0 44px;
+            font: inherit;
+            font-size: 0.92rem;
+            color: var(--ink);
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(13, 63, 44, 0.05);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search input:focus {
+            outline: none;
+            border-color: var(--green-700);
+            box-shadow: 0 0 0 4px rgba(42, 122, 79, 0.14);
+        }
+
+        /* ---------- Messages ---------- */
+        .message {
+            margin-bottom: 20px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 0.93rem;
+            font-weight: 500;
+        }
+
+        .message.success {
+            color: var(--green-800);
+            background: var(--green-100);
+        }
+
+        .message.error {
+            color: var(--red);
+            background: var(--red-bg);
+        }
+
+        /* ---------- Table ---------- */
+        .table-wrapper {
+            overflow-x: auto;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: 0 6px 24px rgba(13, 63, 44, 0.07);
+        }
+
+        /* every value stays on one single line, in column order */
+        table {
+            width: 100%;
+            min-width: max-content;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.88rem;
+            white-space: nowrap;
+        }
+
+        th {
+            padding: 15px 20px;
+            text-align: left;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #fff;
+            background: var(--green-800);
+        }
+
+        td {
+            padding: 18px 20px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--line);
+            background: #fff;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover td {
+            background: #f8fbf6;
+        }
+
+        /* serial number */
+        .serial {
+            width: 64px;
+            min-width: 64px;
+            text-align: center;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        /* business name */
+        .business {
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .owner {
+            font-weight: 600;
+        }
+
+        .none {
+            color: #9aa8a1;
+        }
+
+        /* FSSAI and GSTIN numbers */
+        .code {
+            display: inline-block;
+            padding: 5px 10px;
+            font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+            font-size: 0.84rem;
+            letter-spacing: 0.04em;
+            color: var(--green-900);
+            background: var(--green-50);
+            border: 1px solid var(--green-100);
+            border-radius: 8px;
+        }
+
+        .code.none {
+            font-family: inherit;
+            letter-spacing: 0;
+            color: #9aa8a1;
+            background: transparent;
+            border-color: transparent;
+            padding-left: 0;
+        }
+
+        .link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .link:hover span {
+            text-decoration: underline;
+        }
+
+        .link svg {
+            width: 16px;
+            height: 16px;
+            flex: none;
+            color: var(--green-700);
+        }
+
+        .photo-link img {
+            width: 38px;
+            height: 38px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid var(--green-200);
+        }
+
+        /* account type: food donor or recipient organization */
+        .type {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px 6px 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: 999px;
+        }
+
+        .type-donor {
+            color: #8a4b00;
+            background: #fff0dc;
+            border: 1px solid #f6d9b0;
+        }
+
+        .type-recipient {
+            color: var(--green-800);
+            background: var(--green-100);
+            border: 1px solid var(--green-200);
+        }
+
+        .type-unknown {
+            color: var(--muted);
+            background: #f1f4f2;
+            border: 1px solid var(--line);
+        }
+
+        .type-icon {
+            font-size: 1.05rem;
+            line-height: 1;
+        }
+
+        /* small label above the business name, e.g. "Restaurant name" */
+        .name-label {
+            display: block;
+            margin-bottom: 2px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .name {
+            display: block;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 13px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: var(--amber-text);
+            background: var(--amber-bg);
+            border-radius: 999px;
+        }
+
+        .status::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--amber-dot);
+        }
+
+        /* serial and business columns stay on the left while scrolling sideways */
+        th:nth-child(1),
+        td:nth-child(1) {
+            position: sticky;
+            left: 0;
+            z-index: 2;
+        }
+
+        th:nth-child(2),
+        td:nth-child(2) {
+            position: sticky;
+            left: 64px;
+            z-index: 2;
+            box-shadow: 8px 0 12px -8px rgba(13, 63, 44, 0.18);
+        }
+
+        /* the Action column stays on the right */
+        th:last-child,
+        td:last-child {
+            position: sticky;
+            right: 0;
+            z-index: 2;
+            box-shadow: -8px 0 12px -8px rgba(13, 63, 44, 0.18);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-buttons form {
+            margin: 0;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 16px;
+            font: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+        }
+
+        .btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .approve-btn {
+            color: #fff;
+            background: var(--green-800);
+            border: 1px solid var(--green-800);
+        }
+
+        .approve-btn:hover {
+            background: var(--green-900);
+            box-shadow: 0 6px 14px rgba(20, 90, 61, 0.3);
+        }
+
+        .reject-btn {
+            color: var(--red);
+            background: #fff;
+            border: 1px solid #efc4be;
+        }
+
+        .reject-btn:hover {
+            color: #fff;
+            background: var(--red);
+            border-color: var(--red);
+        }
+
+        /* ---------- Empty states ---------- */
+        .empty {
+            padding: 56px 24px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .empty svg {
+            width: 44px;
+            height: 44px;
+            margin-bottom: 12px;
+            color: var(--green-700);
+        }
+
+        .empty strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 1.05rem;
+            color: var(--ink);
+        }
+
+        #noMatch {
+            display: none;
+        }
+
+        /* ---------- Small screens ---------- */
+        @media (max-width: 600px) {
+            .container {
+                padding: 24px 16px 48px;
+            }
+
+            .page-head h1 {
+                font-size: 1.55rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="back-link" th:href="@{/admin/dashboard}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4"/><path d="m10 18-6-6 6-6"/></svg>
+            Back to Admin Dashboard
+        </a>
+        <div class="topbar-brand">Ann<span>Sevak</span></div>
+    </div>
+</header>
+
+
+<main class="container">
+
+    <div class="page-head">
+        <div>
+            <h1>
+                Pending Organizations
+                <span class="count" th:text="${#lists.size(organizations)}">0</span>
+            </h1>
+            <p>Review organizations waiting for approval on AnnSevak.</p>
+        </div>
+
+        <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search"
+                   id="searchBox"
+                   placeholder="Search by name, owner, email or mobile"
+                   aria-label="Search organizations">
+        </div>
+    </div>
+
+
+    <div th:if="${success}" class="message success" role="status"
+         th:text="${success}"></div>
+
+    <div th:if="${error}" class="message error" role="alert"
+         th:text="${error}"></div>
+
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+            <tr>
+                <th class="serial">#</th>
+                <th>Business Details</th>
+                <th>Account Type</th>
+                <th>Organization Type</th>
+                <th>Owner / Authorized Person</th>
+                <th>Address</th>
+                <th>Location</th>
+                <th>FSSAI Number</th>
+                <th>GSTIN</th>
+                <th>Mobile</th>
+                <th>Email</th>
+                <th>Owner Photo</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="org, row : ${organizations}">
+
+                <td class="serial" th:text="${row.count}">1</td>
+
+                <!-- the label ("Restaurant name", "NGO name"...) is set by the script at the bottom -->
+                <td class="business">
+                    <span class="name-label">Business name</span>
+                    <span class="name"
+                          th:text="${org.businessName != null ? org.businessName : org.name}">
+                        Restaurant Name
+                    </span>
+                </td>
+
+                <!--
+                    Account type: Food Donor or Recipient Organization.
+
+                    Fields used here (from the Organization entity):
+                      org.accountType - food donor or recipient organization
+                      org.category    - Restaurant, Hotel, NGO, Old age home, Gaushala...
+
+                    The badges, icons and labels are created by the script at the bottom.
+                    The text inside each span is only a fallback if JavaScript is off.
+                -->
+                <td>
+                    <span class="type type-unknown js-account"
+                          th:data-value="${org.accountType}"
+                          th:text="${org.accountType != null &amp;&amp; !org.accountType.isBlank() ? org.accountType : 'Not set'}">
+                        Not set
+                    </span>
+                </td>
+
+                <td>
+                    <span class="type type-unknown js-subtype"
+                          th:data-value="${org.category}"
+                          th:text="${org.category != null &amp;&amp; !org.category.isBlank() ? org.category : 'Not set'}">
+                        Not set
+                    </span>
+                </td>
+
+                <td class="owner" th:text="${org.ownerName}">Owner Name</td>
+
+                <td th:text="${org.address}">Address</td>
+
+                <td>
+<!--                    <span th:if="${org.location == null || org.location.isBlank()}" class="none">-->
+<!--                        Not provided-->
+<!--                    </span>-->
+
+                    <a th:if="${org.latitude != null && org.longitude != null}"
+                       class="link"
+                       th:href="|https://www.google.com/maps?q=${org.latitude},${org.longitude}|"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/>
+                            <circle cx="12" cy="9.5" r="2.5"/>
+                        </svg>
+                        <span>View location</span>
+                    </a>
+
+                    <span th:if="${org.latitude == null || org.longitude == null}">
+                     Location not available
+                    </span>
+
+                </td>
+
+                <td>
+                    <span class="code" th:text="${org.fssai}">FSSAI Number</span>
+                </td>
+
+                <td>
+                    <span th:if="${org.gstin != null && !org.gstin.isBlank()}"
+                          class="code"
+                          th:text="${org.gstin}">GSTIN</span>
+                    <span th:if="${org.gstin == null || org.gstin.isBlank()}"
+                          class="code none">Not provided</span>
+                </td>
+
+                <td>
+                    <a class="link" th:href="'tel:' + ${org.mobile}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+                        <span th:text="${org.mobile}">Mobile</span>
+                    </a>
+                </td>
+
+                <td>
+                    <a class="link" th:href="'mailto:' + ${org.email}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                        <span th:text="${org.email}">Email</span>
+                    </a>
+                </td>
+
+                <td>
+                    <a th:if="${org.ownerPhoto != null && !org.ownerPhoto.isBlank()}"
+                       class="link photo-link"
+                       th:href="@{/uploads/{photo}(photo=${org.ownerPhoto})}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        <img th:src="@{/uploads/{photo}(photo=${org.ownerPhoto})}" alt="Owner photo">
+                        <span>View photo</span>
+                    </a>
+                    <span th:if="${org.ownerPhoto == null || org.ownerPhoto.isBlank()}" class="none">
+                        Not uploaded
+                    </span>
+                </td>
+
+                <td>
+                    <span class="status" th:text="${org.status}">PENDING</span>
+                </td>
+
+                <td>
+                    <div class="action-buttons">
+
+                        <form th:action="@{/admin/organizations/status}" method="post">
+                            <input type="hidden" name="id" th:value="${org.id}">
+                            <input type="hidden" name="status" value="APPROVED">
+                            <input type="hidden"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+                            <button type="submit" class="btn approve-btn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>
+                                Approve
+                            </button>
+                        </form>
+
+                        <form th:action="@{/admin/organizations/status}"
+                              method="post"
+                              onsubmit="return confirm('Reject this organization?');">
+                            <input type="hidden" name="id" th:value="${org.id}">
+                            <input type="hidden" name="status" value="REJECTED">
+                            <input type="hidden"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+                            <button type="submit" class="btn reject-btn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                                Reject
+                            </button>
+                        </form>
+
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- nothing waiting for approval -->
+        <div class="empty" th:if="${#lists.isEmpty(organizations)}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+            <strong>All caught up</strong>
+            No organizations are waiting for approval.
+        </div>
+
+        <!-- shown by the search box when no row matches -->
+        <div class="empty" id="noMatch">
+            <strong>No matching organizations</strong>
+            Try a different name, email or mobile number.
+        </div>
+    </div>
+
+</main>
+
+
+<script>
+    const rows = document.querySelectorAll("tbody tr");
+
+    // ---------- Account type and organization type badges ----------
+    // "match" is a word looked for inside the value saved in the database,
+    // so RESTAURANT, restaurant and "Restaurant" all work. To add a new type,
+    // add one more line to the matching list.
+
+    const ACCOUNT_TYPES = [
+        { match: "donor",     icon: "🍱", label: "Food Donor",             css: "type-donor" },
+        { match: "recipient", icon: "🤝", label: "Recipient Organization", css: "type-recipient" }
+    ];
+
+    const ORGANIZATION_TYPES = [
+        // food donors
+        { match: "restaurant", icon: "🍽️", label: "Restaurant" },
+        { match: "hotel",      icon: "🏨", label: "Hotel" },
+        { match: "banquet",    icon: "💍", label: "Marriage Banquet Hall" },
+        { match: "marriage",   icon: "💍", label: "Marriage Banquet Hall" },
+        { match: "catering",   icon: "🥘", label: "Catering Service" },
+        { match: "hospital",   icon: "🏥", label: "Hospital" },
+        { match: "event",      icon: "🎪", label: "Event / Exhibition" },
+        // recipient organizations
+        { match: "ngo",        icon: "🤲", label: "NGO" },
+        { match: "old",        icon: "🏡", label: "Old Age Home" },
+        { match: "child",      icon: "🧸", label: "Child Care Home" },
+        { match: "shelter",    icon: "🛖", label: "Shelter Home" },
+        { match: "compost",    icon: "🌿", label: "Composting Partner" },
+        { match: "waste",      icon: "🚛", label: "Waste Management Partner" },
+        { match: "gaushala",   icon: "🐄", label: "Gaushala" }
+    ];
+
+    // find the entry whose "match" word is inside the saved value
+    function findType(list, value) {
+        const text = String(value || "").toLowerCase().replace(/[_-]+/g, " ");
+        return list.find(function (item) {
+            return text.includes(item.match);
+        });
+    }
+
+    // replace the plain text of a badge with its icon, label and colour
+    function showBadge(element, type, css) {
+        if (!element || !type) {
+            return;
+        }
+
+        element.className = "type " + css;
+        element.innerHTML = '<span class="type-icon">' + type.icon + "</span> " + type.label;
+    }
+
+    rows.forEach(function (row) {
+        const accountBadge = row.querySelector(".js-account");
+        const typeBadge = row.querySelector(".js-subtype");
+        const nameLabel = row.querySelector(".name-label");
+
+        const account = findType(ACCOUNT_TYPES, accountBadge && accountBadge.dataset.value);
+        const type = findType(ORGANIZATION_TYPES, typeBadge && typeBadge.dataset.value);
+
+        showBadge(accountBadge, account, account ? account.css : "type-unknown");
+        showBadge(typeBadge, type, account ? account.css : "type-unknown");
+
+        // "Restaurant name", "NGO name", "Old Age Home name"...
+        if (type && nameLabel) {
+            nameLabel.textContent = type.label + " name";
+        }
+    });
+
+
+    // ---------- Search ----------
+    // Filter the table rows while typing in the search box
+    const searchBox = document.getElementById("searchBox");
+    const noMatch = document.getElementById("noMatch");
+
+    searchBox.addEventListener("input", function () {
+        const query = searchBox.value.trim().toLowerCase();
+        let visible = 0;
+
+        rows.forEach(function (row) {
+            const matches = row.textContent.toLowerCase().includes(query);
+            row.style.display = matches ? "" : "none";
+
+            if (matches) {
+                visible++;
+            }
+        });
+
+        noMatch.style.display = (rows.length > 0 && visible === 0) ? "block" : "none";
+    });
+</script>
+
+</body>
+</html>

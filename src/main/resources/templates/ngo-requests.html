@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Requests | AnnSavak</title>
+
+    <style>
+
+        body {
+            margin: 0;
+            background: #f5faf7;
+            font-family: Arial, sans-serif;
+            color: #193126;
+        }
+
+        .page {
+            max-width: 1000px;
+            margin: auto;
+            padding: 35px 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        .back {
+            background: #075d39;
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e0eae4;
+            border-radius: 13px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .food {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .restaurant {
+            margin-top: 7px;
+            color: #718078;
+            font-size: 12px;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .PENDING {
+            background: #fff3d8;
+            color: #c47a00;
+        }
+
+        .ACCEPTED {
+            background: #e4f7eb;
+            color: #16804d;
+        }
+
+        .REJECTED {
+            background: #ffeded;
+            color: #d53c35;
+        }
+
+        .COLLECTED {
+            background: #e6f0ff;
+            color: #2769aa;
+        }
+
+        .empty {
+            background: white;
+            padding: 70px;
+            text-align: center;
+            border-radius: 13px;
+            color: #718078;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="page">
+
+
+    <div class="header">
+
+        <div>
+
+            <h1>
+                🚚 My Food Requests
+            </h1>
+
+            <p>
+                Track your surplus food requests
+            </p>
+
+        </div>
+
+
+        <a href="/ngo/available-food"
+           class="back">
+
+            Find Food
+
+        </a>
+
+    </div>
+
+
+    <div th:if="${!#lists.isEmpty(requests)}">
+
+
+        <div class="card"
+             th:each="request : ${requests}">
+
+
+            <div class="row">
+
+                <div>
+
+                    <div class="food"
+                         th:text="${request.food.foodName}">
+
+                        Food
+
+                    </div>
+
+
+                    <div class="restaurant">
+
+                        🏪 Restaurant:
+
+                        <span
+                                th:text="${request.food.restaurant.name}">
+
+                            Restaurant
+
+                        </span>
+
+                        <br>
+
+                        📍
+
+                        <span
+                                th:text="${request.food.pickupLocation}">
+
+                            Location
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <span
+                        class="status"
+                        th:classappend="${request.status}"
+                        th:text="${request.status}">
+
+                    PENDING
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="empty"
+         th:if="${#lists.isEmpty(requests)}">
+
+        <div style="font-size:50px;">
+            🚚
+        </div>
+
+        <h2>
+            No Requests Yet
+        </h2>
+
+        <p>
+            Find available surplus food and request it
+            for the people you support.
+        </p>
+
+        <br>
+
+        <a href="/ngo/available-food"
+           class="back">
+
+            Find Available Food
+
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

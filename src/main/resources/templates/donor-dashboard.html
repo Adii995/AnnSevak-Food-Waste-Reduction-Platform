@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f3b2a">
+    <title>Donor Dashboard | AnnSavak</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================
+           1. Design tokens
+           ========================================================== */
+        :root {
+            --forest:      #0f3b2a;
+            --green:       #18784c;
+            --green-soft:  #e7f5ec;
+            --green-line:  #cfe6d6;
+
+            --page:        #eef4e9;
+            --surface:     #ffffff;
+            --ink:         #1c2b22;
+            --ink-soft:    #4f5f55;
+            --muted:       #77857b;
+            --line:        #e4ebe5;
+            --line-green:  #dbe8d6;
+
+            --amber:       #9a6410;
+            --amber-soft:  #fff3d9;
+            --blue:        #2c5a8a;
+            --blue-soft:   #e8f1fb;
+            --red:         #b3443f;
+            --red-soft:    #fdecea;
+
+            --radius-sm:   10px;
+            --radius:      16px;
+            --radius-lg:   24px;
+
+            --shadow-sm:   0 1px 2px rgba(15, 59, 42, .06);
+            --shadow:      0 8px 28px rgba(15, 59, 42, .07);
+            --shadow-lg:   0 18px 44px rgba(15, 59, 42, .13);
+
+            --sidebar-w:   260px;
+        }
+
+        /* ==========================================================
+           2. Base
+           ========================================================== */
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+            font-size: 15px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+
+            /* soft green glow in two corners + faint dot grid, same look as the recipient page */
+            background:
+                    radial-gradient(circle at 12% 8%, rgba(156, 204, 60, .26), transparent 38%),
+                    radial-gradient(circle at 92% 92%, rgba(18, 104, 74, .16), transparent 40%),
+                    radial-gradient(rgba(11, 58, 44, .07) 1px, transparent 1px) 0 0 / 22px 22px,
+                    var(--page);
+            background-attachment: fixed;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        h1, h2, h3, p { margin: 0; }
+        button, input, select { font: inherit; color: inherit; }
+        button, select { cursor: pointer; }
+
+        :focus-visible {
+            outline: 3px solid #86c79c;
+            outline-offset: 2px;
+        }
+
+        /* ==========================================================
+           3. Sidebar
+           ========================================================== */
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 50;
+            width: var(--sidebar-w);
+            display: flex;
+            flex-direction: column;
+            padding: 26px 18px 20px;
+            background: linear-gradient(180deg, #fbfdf7 0%, #f1f7ea 100%);
+            border-right: 1px solid var(--line-green);
+            transition: transform .25s ease;
+            overflow-y: auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 8px;
+            margin-bottom: 36px;
+        }
+
+        .brand-mark {
+            width: 48px;
+            height: 48px;
+            flex: 0 0 48px;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            border-radius: 14px;
+            background: #fff;
+            border: 1px solid var(--line);
+            box-shadow: 0 6px 16px rgba(15, 59, 42, .12);
+        }
+
+        .brand-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+        .brand-name {
+            color: var(--forest);
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+            line-height: 1.1;
+        }
+
+        .brand-sub {
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+        }
+
+        .nav-label {
+            padding: 0 12px;
+            margin-bottom: 10px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        .nav-list { display: grid; gap: 4px; }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: var(--ink-soft);
+            font-size: 14px;
+            font-weight: 600;
+            transition: background .15s, color .15s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #fff;
+            color: var(--forest);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-link.active { box-shadow: inset 3px 0 0 var(--green), var(--shadow-sm); }
+
+        .nav-icon { width: 22px; text-align: center; font-size: 17px; }
+
+        .sidebar-spacer { flex: 1; }
+
+        /* sidebar card: light fresh-green */
+        .mission-card {
+            padding: 18px;
+            margin-bottom: 16px;
+            border: 1px solid #d6e9db;
+            border-radius: var(--radius);
+            background:
+                    radial-gradient(circle at 100% 0, rgba(156, 204, 60, .3), transparent 55%),
+                    linear-gradient(150deg, #f4fbea, #e3f3d3);
+        }
+
+        .mission-card .emoji { font-size: 24px; margin-bottom: 10px; }
+        .mission-card h3 { color: var(--forest); font-size: 14px; margin-bottom: 6px; }
+        .mission-card p { color: var(--ink-soft); font-size: 12.5px; line-height: 1.65; }
+
+        .sidebar-foot {
+            padding: 14px 8px 0;
+            border-top: 1px solid var(--line-green);
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .sidebar-foot strong { color: var(--green); }
+
+        /* ==========================================================
+           4. Main layout and top bar
+           ========================================================== */
+        .main {
+            max-width: 1700px;
+            margin-left: var(--sidebar-w);
+            padding: 28px 36px 36px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+
+        .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+        .breadcrumb { margin-bottom: 4px; color: var(--muted); font-size: 12.5px; }
+        .breadcrumb span { color: var(--green); font-weight: 700; }
+
+        h1 {
+            font-size: clamp(24px, 2.6vw, 32px);
+            font-weight: 800;
+            letter-spacing: -.9px;
+        }
+
+        .top-actions { display: flex; align-items: center; gap: 10px; }
+
+        .date-chip {
+            padding: 11px 15px;
+            border: 1px solid var(--line-green);
+            border-radius: 12px;
+            background: var(--surface);
+            color: var(--ink-soft);
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            max-width: 240px;
+            padding: 6px 14px 6px 6px;
+            border: 1px solid var(--line-green);
+            border-radius: 14px;
+            background: var(--surface);
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            flex: 0 0 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: linear-gradient(145deg, #22855c, #14573b);
+            color: #fff;
+            font-weight: 800;
+        }
+
+        .profile-name {
+            font-size: 13px;
+            font-weight: 700;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 150px;
+        }
+
+        .profile-role { color: var(--muted); font-size: 12px; }
+
+        .menu-button {
+            display: none;
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            place-items: center;
+            border: 1px solid var(--line-green);
+            border-radius: 12px;
+            background: var(--surface);
+            font-size: 19px;
+        }
+
+        .overlay { display: none; }
+
+        /* ==========================================================
+           5. Hero banner (light fresh-green)
+           ========================================================== */
+        .hero {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 38px 40px;
+            margin-bottom: 28px;
+            border: 1px solid #d6e9db;
+            border-radius: var(--radius-lg);
+            color: var(--forest);
+            background:
+                    radial-gradient(rgba(20, 87, 59, .08) 1px, transparent 1px) 0 0 / 20px 20px,
+                    radial-gradient(circle at 92% 8%, rgba(156, 204, 60, .35), transparent 36%),
+                    linear-gradient(115deg, #f4fbea 0%, #e3f3d3 55%, #cfe8bb 100%);
+            box-shadow: var(--shadow);
+        }
+
+        .hero::before,
+        .hero::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            border-radius: 50%;
+        }
+
+        .hero::before {
+            width: 340px;
+            height: 340px;
+            right: 6%;
+            bottom: -190px;
+            border: 36px solid rgba(156, 204, 60, .22);
+        }
+
+        .hero::after {
+            width: 520px;
+            height: 520px;
+            right: -4%;
+            bottom: -330px;
+            border: 1px solid rgba(20, 87, 59, .18);
+        }
+
+        .hero-content { max-width: 680px; }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 13px;
+            border: 1px solid #c3dfb0;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, .7);
+            color: #14573b;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .hero h2 {
+            margin: 16px 0 10px;
+            color: var(--forest);
+            font-size: clamp(26px, 3vw, 38px);
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+        }
+
+        .hero p { max-width: 560px; color: var(--ink-soft); font-size: 15px; line-height: 1.75; }
+
+        .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+        .hero-art {
+            flex: 0 0 132px;
+            width: 132px;
+            height: 132px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #c3dfb0;
+            border-radius: 34px;
+            background: #fff;
+            box-shadow: 0 14px 30px rgba(15, 59, 42, .12);
+            font-size: 60px;
+            transform: rotate(5deg);
+        }
+
+        /* ==========================================================
+           6. Buttons
+           ========================================================== */
+        .btn {
+            min-height: 46px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 20px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1;
+            white-space: nowrap;
+            transition: transform .15s, background .15s, border-color .15s, box-shadow .15s;
+        }
+
+        .btn:hover { transform: translateY(-2px); }
+
+        /* primary: solid green */
+        .btn-light {
+            background: var(--green);
+            color: #fff;
+            box-shadow: 0 10px 20px -8px rgba(20, 87, 59, .55);
+        }
+        .btn-light:hover { background: #146a43; box-shadow: 0 14px 24px -8px rgba(15, 59, 42, .6); }
+
+        /* secondary: white with green outline */
+        .btn-ghost {
+            border: 1.5px solid #b9d9c4;
+            background: #fff;
+            color: #14573b;
+        }
+        .btn-ghost:hover { border-color: #22855c; background: var(--green-soft); }
+
+        .btn-solid { background: var(--green); color: #fff; box-shadow: 0 8px 18px rgba(24, 120, 76, .25); }
+        .btn-solid:hover { background: #146a43; }
+
+        /* ==========================================================
+           7. Section headings
+           ========================================================== */
+        .section-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .section-heading h2 { font-size: 20px; font-weight: 800; letter-spacing: -.4px; }
+        .section-heading p  { margin-top: 4px; color: var(--muted); font-size: 13.5px; }
+
+        /* ==========================================================
+           8. Stat cards
+           ========================================================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat {
+            display: block;
+            padding: 22px;
+            border: 1px solid var(--line-green);
+            border-radius: var(--radius);
+            background: var(--surface);
+            box-shadow: var(--shadow-sm);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .stat:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .stat-label { color: var(--ink-soft); font-size: 13.5px; font-weight: 600; }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            font-size: 20px;
+        }
+
+        .tone-green { background: var(--green-soft); }
+        .tone-blue  { background: var(--blue-soft); }
+        .tone-amber { background: var(--amber-soft); }
+
+        .stat-value {
+            color: var(--forest);
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -1.2px;
+            line-height: 1.1;
+        }
+
+        .stat-caption { margin-top: 8px; color: var(--muted); font-size: 12.5px; }
+
+        /* ==========================================================
+           9. Panels (listings, pickup)
+           ========================================================== */
+        .panel {
+            overflow: hidden;
+            margin-bottom: 28px;
+            border: 1px solid var(--line-green);
+            border-radius: var(--radius-lg);
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            scroll-margin-top: 20px;
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 24px 26px;
+            border-bottom: 1px solid var(--line);
+            background: linear-gradient(180deg, #f7fbf2, #ffffff);
+        }
+
+        .panel-title { font-size: 18px; font-weight: 800; letter-spacing: -.3px; }
+        .panel-subtitle { margin-top: 4px; color: var(--muted); font-size: 13.5px; }
+
+        .count-tag {
+            flex-shrink: 0;
+            padding: 8px 13px;
+            border-radius: 10px;
+            background: var(--green-soft);
+            color: var(--forest);
+            font-size: 12.5px;
+            font-weight: 800;
+        }
+
+        /* ---------- Toolbar: search, filters, sort, view switch ---------- */
+        .toolbar {
+            display: grid;
+            grid-template-columns: minmax(200px, 1fr) 190px 200px auto;
+            gap: 12px;
+            padding: 18px 26px;
+            border-bottom: 1px solid var(--line);
+            background: #f3f9ec;
+        }
+
+        .search { position: relative; }
+
+        .search-icon {
+            position: absolute;
+            top: 50%;
+            left: 14px;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 17px;
+            pointer-events: none;
+        }
+
+        .search input,
+        .toolbar select {
+            width: 100%;
+            height: 46px;
+            padding: 0 14px;
+            border: 1px solid #dfe7e0;
+            border-radius: 12px;
+            background: #fff;
+            font-size: 14px;
+        }
+
+        .search input { padding-left: 40px; }
+
+        .search input:focus,
+        .toolbar select:focus {
+            outline: none;
+            border-color: #7fc196;
+            box-shadow: 0 0 0 4px rgba(24, 120, 76, .1);
+        }
+
+        .view-switch {
+            display: flex;
+            padding: 4px;
+            border: 1px solid #dfe7e0;
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .view-switch button {
+            padding: 0 16px;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--ink-soft);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .view-switch button.active { background: var(--green); color: #fff; }
+
+        /* ---------- Status chips ---------- */
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 14px 26px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .chip {
+            padding: 8px 15px;
+            border: 1px solid var(--line);
+            border-radius: 30px;
+            background: #fff;
+            color: var(--ink-soft);
+            font-size: 13px;
+            font-weight: 600;
+            transition: all .15s;
+        }
+
+        .chip:hover { border-color: var(--green-line); background: var(--green-soft); }
+        .chip.active { border-color: var(--green); background: var(--green); color: #fff; }
+
+        /* ==========================================================
+           10. Food cards
+           ========================================================== */
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-items: start;
+            gap: 20px;
+            padding: 26px;
+        }
+
+        .food-card {
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: #fff;
+            transition: transform .2s, box-shadow .2s, border-color .2s;
+        }
+
+        .food-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--green-line);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .food-photo {
+            position: relative;
+            height: 170px;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            background: linear-gradient(140deg, #e4f1e7, #f6f5e6);
+        }
+
+        /* "contain" keeps the whole photo visible, nothing gets cropped */
+        /* Absolute fill: a percentage height inside a grid box can fail and crop the photo */
+        .food-photo img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 8px;
+            transition: transform .35s;
+        }
+
+        .food-card:hover .food-photo img { transform: scale(1.03); }
+
+        .photo-placeholder { font-size: 42px; }
+
+        .food-type-badge,
+        .expiry-pill {
+            position: absolute;
+            padding: 6px 11px;
+            border-radius: 30px;
+            font-size: 11.5px;
+            font-weight: 700;
+            backdrop-filter: blur(6px);
+        }
+
+        .food-type-badge {
+            top: 12px;
+            left: 12px;
+            max-width: calc(100% - 24px);
+            background: rgba(255, 255, 255, .92);
+            color: var(--forest);
+        }
+
+        .expiry-pill {
+            right: 12px;
+            bottom: 12px;
+            background: rgba(15, 59, 42, .85);
+            color: #fff;
+        }
+
+        .expiry-pill.soon    { background: rgba(154, 100, 16, .92); }
+        .expiry-pill.expired { background: rgba(179, 68, 63, .92); }
+        .expiry-pill:empty   { display: none; }
+
+        .food-card-body { padding: 18px; }
+
+        .food-card h3 {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -.3px;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+
+        .food-quantity {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 10px;
+            padding: 7px 12px;
+            border-radius: 10px;
+            background: var(--green-soft);
+            color: var(--green);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* Purpose badges */
+        .purpose {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 14px;
+            padding: 11px 13px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .purpose small {
+            display: block;
+            margin-top: 2px;
+            font-size: 12px;
+            font-weight: 500;
+            opacity: .85;
+        }
+
+        .purpose-human   { background: #e8f6ec; border-color: #cbe8d3; color: #17663b; }
+        .purpose-animal  { background: var(--amber-soft); border-color: #f1dfb6; color: #7a4d12; }
+        .purpose-waste   { background: var(--blue-soft); border-color: #d0e1f5; color: var(--blue); }
+        .purpose-unknown { background: #f1f3f1; border-color: #e0e5e0; color: var(--ink-soft); }
+
+        .food-meta {
+            display: grid;
+            gap: 13px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px dashed var(--line);
+        }
+
+        .meta-row { display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; color: var(--ink-soft); }
+        .meta-icon { flex: 0 0 18px; color: var(--green); text-align: center; }
+
+        .meta-label {
+            display: block;
+            margin-bottom: 2px;
+            color: var(--muted);
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: .7px;
+            text-transform: uppercase;
+        }
+
+        .location-link {
+            color: var(--green);
+            font-weight: 600;
+            text-decoration: underline;
+            text-decoration-color: #b4d6bf;
+            text-underline-offset: 3px;
+            overflow-wrap: anywhere;
+        }
+
+        .location-link:hover { text-decoration-color: var(--green); }
+
+        .food-card-footer {
+            padding: 14px 18px;
+            border-top: 1px solid var(--line);
+            background: #f3f9ec;
+            color: var(--muted);
+            font-size: 12.5px;
+        }
+
+        /* delete button for expired food */
+        .delete-food-btn {
+            width: 100%;
+            min-height: 40px;
+            margin-top: 12px;
+            border: 1px solid #f0c9c6;
+            border-radius: 10px;
+            background: var(--red-soft);
+            color: var(--red);
+            font-size: 13px;
+            font-weight: 700;
+            transition: background .15s, color .15s, border-color .15s;
+        }
+
+        .delete-food-btn:hover {
+            border-color: var(--red);
+            background: var(--red);
+            color: #fff;
+        }
+
+        /* ==========================================================
+           11. Status badges
+           ========================================================== */
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border-radius: 30px;
+            background: #eef1ee;
+            color: var(--ink-soft);
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            text-transform: capitalize;
+        }
+
+        .status::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .status-available, .status-accepted,
+        .status-collected, .status-completed { background: #e6f5e9; color: #1e7243; }
+        .status-pending                      { background: var(--amber-soft); color: var(--amber); }
+        .status-rejected, .status-unavailable { background: var(--red-soft); color: var(--red); }
+
+        /* ==========================================================
+           12. Empty states
+           ========================================================== */
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 56px 20px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .empty-state .emoji { font-size: 44px; margin-bottom: 12px; }
+        .empty-state h3 { margin-bottom: 6px; color: var(--ink); font-size: 18px; }
+        .empty-state .btn { margin-top: 20px; }
+
+        .empty-search { display: none; padding: 30px; text-align: center; color: var(--muted); }
+
+        /* ==========================================================
+           13. Table view
+           ========================================================== */
+        .table-wrap { display: none; overflow-x: auto; }
+        .panel.table-mode .table-wrap { display: block; }
+        .panel.table-mode .food-grid  { display: none; }
+
+        .food-table { width: 100%; min-width: 780px; border-collapse: collapse; text-align: left; }
+        .food-table thead { background: #f1f7ea; }
+
+        .food-table th {
+            padding: 15px 22px;
+            color: var(--muted);
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .food-table td {
+            padding: 16px 22px;
+            border-top: 1px solid var(--line);
+            color: var(--ink-soft);
+            font-size: 14px;
+        }
+
+        .food-table tbody tr:hover { background: #fbfdfb; }
+        .table-food-name { color: var(--ink); font-weight: 700; }
+
+        /* ==========================================================
+           14. Pickup panel
+           ========================================================== */
+        .pickup-panel {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(240px, .8fr);
+            align-items: center;
+            gap: 28px;
+            padding: 28px;
+        }
+
+        .pickup-panel h3 { margin-bottom: 10px; font-size: 18px; }
+        .pickup-panel p  { color: var(--ink-soft); font-size: 14px; line-height: 1.8; }
+        .pickup-panel .btn { margin-top: 20px; }
+
+        .map-placeholder {
+            min-height: 170px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 22px;
+            border: 1px dashed #bcd8c4;
+            border-radius: 18px;
+            background:
+                    linear-gradient(30deg, transparent 48%, #d9eadc 49%, #d9eadc 51%, transparent 52%),
+                    linear-gradient(145deg, #eef7ec, #f9fbf2);
+            background-size: 48px 48px, auto;
+            text-align: center;
+        }
+
+        .map-pin { font-size: 34px; }
+        .map-placeholder strong { color: var(--forest); font-size: 14px; }
+        .map-placeholder span { max-width: 280px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+
+        /* ==========================================================
+           15. Impact + footer
+           ========================================================== */
+        .impact {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 24px;
+            padding: 30px;
+            margin-bottom: 28px;
+            border: 1px solid #d7eadb;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(115deg, #eaf6ed, #fbfcf3);
+        }
+
+        .impact-label { color: var(--green); font-size: 11.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+        .impact h2 { margin: 10px 0 8px; color: var(--forest); font-size: 24px; letter-spacing: -.6px; }
+        .impact p { max-width: 680px; color: var(--ink-soft); font-size: 14px; line-height: 1.8; }
+
+        .impact-art {
+            width: 96px;
+            height: 96px;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            border-radius: 26px;
+            background: #fff;
+            border: 1px solid #d7eadb;
+            box-shadow: 0 8px 20px rgba(15, 59, 42, .08);
+        }
+
+        .impact-art img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 4px 2px;
+            color: var(--muted);
+            font-size: 12.5px;
+        }
+
+        .footer strong { color: var(--green); }
+
+        /* ==========================================================
+           16. Responsive
+           ========================================================== */
+        @media (max-width: 1280px) {
+            .main { padding-left: 26px; padding-right: 26px; }
+            .food-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .toolbar { grid-template-columns: 1fr 1fr; }
+            .search { grid-column: 1 / -1; }
+        }
+
+        @media (max-width: 1050px) {
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .date-chip { display: none; }
+            .pickup-panel { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 860px) {
+            .sidebar { transform: translateX(-105%); }
+            .sidebar.open { transform: translateX(0); box-shadow: 18px 0 40px rgba(0, 0, 0, .12); }
+            .overlay.open { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(10, 40, 26, .45); }
+
+            .main { margin-left: 0; padding: 18px 16px 28px; }
+            .menu-button { display: grid; }
+            .profile-details { display: none; }
+            .profile { padding: 4px; border: 0; background: transparent; }
+
+            .hero { padding: 28px 24px; }
+            .hero-art { display: none; }
+            .panel-head, .toolbar, .chips { padding-left: 18px; padding-right: 18px; }
+            .food-grid { padding: 18px; gap: 16px; }
+        }
+
+        @media (max-width: 640px) {
+            .food-grid { grid-template-columns: 1fr; }
+            .stats-grid { gap: 10px; }
+            .stat { padding: 16px; }
+            .stat-value { font-size: 30px; }
+            .hero-actions .btn { flex: 1 1 auto; }
+            .view-switch { grid-column: 1 / -1; }
+            .view-switch button { flex: 1; min-height: 38px; }
+            .impact { grid-template-columns: 1fr; }
+            .impact-art { display: none; }
+            .footer { flex-direction: column; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+
+        .sidebar-logout-form {
+            margin: 0;
+            width: 100%;
+        }
+
+        .sidebar-logout {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            margin-top: 10px;
+            padding: 12px 16px;
+            color: #dc2626;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            font: inherit;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .sidebar-logout:hover {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="overlay" id="sidebarOverlay"></div>
+
+<!-- ============================ SIDEBAR ============================ -->
+<aside class="sidebar" id="sidebar">
+    <a class="brand" href="#overview" aria-label="AnnSavak dashboard">
+        <div class="brand-mark">
+            <img data-logo th:src="@{/images/annsavak-logo.png}" src="/images/annsavak-logo.png" alt="AnnSavak logo">
+        </div>
+        <div>
+            <div class="brand-name">AnnSevak</div>
+            <div class="brand-sub">Food rescue network</div>
+        </div>
+    </a>
+
+    <div class="nav-label">Workspace</div>
+
+    <nav class="nav-list" aria-label="Dashboard navigation">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">▦</span> Overview</a>
+        <a class="nav-link" href="#food-listings"><span class="nav-icon">🥗</span> Food Listings</a>
+        <a class="nav-link" href="#pickup-location"><span class="nav-icon">⌖</span> Pickup Locations</a>
+        <a class="nav-link" th:href="@{/donor/pickup-requests}"><span class="nav-icon">▤</span> Pickup Requests</a>
+        <a class="nav-link" href="#impact"><span class="nav-icon">🌱</span> Our Impact</a>
+        <form th:action="@{/logout}" method="post" class="sidebar-logout-form">
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit" class="sidebar-logout">
+                <span>↪</span>
+                <span>Logout</span>
+            </button>
+        </form>
+
+    </nav>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="mission-card">
+        <div class="emoji">🌿</div>
+        <h3>Make surplus count</h3>
+        <p>Your surplus food can become a meaningful resource. List it and help it reach people who need it.</p>
+    </div>
+
+    <div class="sidebar-foot">
+        <strong>AnnSevak</strong> · Donor workspace<br>
+        Food rescue, made meaningful.
+    </div>
+</aside>
+
+<!-- ============================== MAIN ============================== -->
+<main class="main" id="overview">
+
+    <!-- Top bar -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <button class="menu-button" id="menuButton" type="button"
+                    aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+            <div>
+                <div class="breadcrumb">Workspace / <span>Donor</span></div>
+                <h1>Your donor dashboard</h1>
+            </div>
+        </div>
+
+        <div class="top-actions">
+            <div class="date-chip">◷ <span id="todayDate">Today</span></div>
+
+            <div class="profile">
+                <div class="avatar">D</div>
+                <div class="profile-details">
+                    <div class="profile-name"
+                         th:text="${donor.businessName != null ? donor.businessName : donor.name}">Donor</div>
+                    <div class="profile-role" th:text="${category}">Donor</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Welcome banner -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-tag">✦ Your food rescue workspace</div>
+
+            <h2>
+                Welcome,
+                <span th:text="${donor.businessName != null ? donor.businessName : donor.name}">Donor</span>
+            </h2>
+
+            <p>
+                Track the surplus food you have listed, review pickup requests
+                and make it easier for good food to reach the community.
+            </p>
+
+
+            <div class="hero-actions">
+                <a th:href="@{/donor/add-food}" class="btn btn-light">
+                    <span>＋</span> Add Surplus Food
+                </a>
+
+                <a th:href="@{/donor/pickup-requests}" class="btn btn-ghost">
+                    View Pickup Requests <span>→</span>
+                </a>
+
+                <a th:href="@{/complaints/new}" class="btn btn-ghost">
+                    File a Complaint
+                </a>
+            </div>
+
+        </div>
+
+        <div class="hero-art" aria-hidden="true">🥬</div>
+    </section>
+
+    <!-- Overview stats -->
+    <section aria-labelledby="overviewHeading">
+        <div class="section-heading">
+            <div>
+                <h2 id="overviewHeading">Your overview</h2>
+                <p>A quick look at your current food listings.</p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <article class="stat">
+                <div class="stat-top">
+                    <div class="stat-label">Total listings</div>
+                    <div class="stat-icon tone-green">🥗</div>
+                </div>
+                <div class="stat-value" th:text="${#lists.size(foods)}">0</div>
+                <div class="stat-caption">Created by you</div>
+            </article>
+
+            <article class="stat">
+                <div class="stat-top">
+                    <div class="stat-label">Available now</div>
+                    <div class="stat-icon tone-blue">📦</div>
+                </div>
+                <div class="stat-value"
+                     th:text="${#lists.size(foods.?[status != null and #strings.equalsIgnoreCase(status, 'AVAILABLE')])}">0</div>
+                <div class="stat-caption">Ready for pickup</div>
+            </article>
+
+            <article class="stat">
+                <div class="stat-top">
+                    <div class="stat-label">Expiring soon</div>
+                    <div class="stat-icon tone-amber">⏳</div>
+                </div>
+                <div class="stat-value" id="expiringCount">0</div>
+                <div class="stat-caption">Within the next 2 days</div>
+            </article>
+
+            <a class="stat" th:href="@{/donor/pickup-requests}">
+                <div class="stat-top">
+                    <div class="stat-label">Pickup requests</div>
+                    <div class="stat-icon tone-green">🤝</div>
+                </div>
+                <div class="stat-value">→</div>
+                <div class="stat-caption">Review and coordinate collection</div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Food listings -->
+    <section class="panel" id="food-listings" aria-labelledby="foodHeading">
+
+        <div class="panel-head">
+            <div>
+                <h2 class="panel-title" id="foodHeading">Your food listings</h2>
+                <p class="panel-subtitle">Food, quantity, expiry and pickup details at a glance.</p>
+            </div>
+            <span class="count-tag"><span th:text="${#lists.size(foods)}">0</span> listings</span>
+        </div>
+
+        <!-- Search, filter, sort, view switch -->
+        <div class="toolbar">
+            <label class="search">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <input id="foodSearch" type="search"
+                       placeholder="Search food or location..."
+                       aria-label="Search food or pickup location">
+            </label>
+
+            <select id="foodTypeFilter" aria-label="Filter by food type">
+                <option value="">All food types</option>
+            </select>
+
+            <select id="foodSort" aria-label="Sort food listings">
+                <option value="default">Default order</option>
+                <option value="name-asc">Food name: A–Z</option>
+                <option value="name-desc">Food name: Z–A</option>
+                <option value="type-asc">Food type: A–Z</option>
+                <option value="expiry-asc">Expiry: earliest first</option>
+            </select>
+
+            <div class="view-switch" role="group" aria-label="Switch view">
+                <button type="button" class="active" data-view="cards">Cards</button>
+                <button type="button" data-view="table">Table</button>
+            </div>
+        </div>
+
+        <!-- Status chips (filled by JavaScript) -->
+        <div class="chips" id="statusChips" aria-label="Filter by status"></div>
+
+        <!-- Card view -->
+
+        <div th:if="${successMessage}"
+             th:text="${successMessage}"
+             style="color: green; margin: 12px 0;">
+        </div>
+
+        <div th:if="${errorMessage}"
+             th:text="${errorMessage}"
+             style="color: red; margin: 12px 0;">
+        </div>
+
+        <div class="food-grid" id="foodGrid">
+
+            <article class="food-card"
+                     th:each="food : ${foods}"
+                     th:attr="data-food-name=${food.foodName},
+                              data-food-type=${food.foodType},
+                              data-food-location=${food.pickupLocation},
+                              data-expiry=${food.expiryDate},
+                              data-status=${food.status}">
+
+                <div class="food-photo">
+                    <img th:if="${food.image != null and !#strings.isEmpty(food.image)}"
+                         th:src="@{'/uploads/' + ${food.image}}"
+                         th:alt="${food.foodName}"
+                         loading="lazy">
+
+                    <div class="photo-placeholder"
+                         th:if="${food.image == null or #strings.isEmpty(food.image)}"
+                         aria-hidden="true">🥗</div>
+
+                    <span class="food-type-badge"
+                          th:text="${food.foodType != null ? food.foodType : 'Food listing'}">Food type</span>
+
+                    <span class="expiry-pill" data-expiry-pill></span>
+                </div>
+
+                <div class="food-card-body">
+                    <h3 th:text="${food.foodName}">Food name</h3>
+
+                    <div class="food-quantity">
+                        <span aria-hidden="true">📦</span>
+                        <span th:text="${food.quantity}">0</span>
+                    </div>
+
+                    <!-- Intended purpose -->
+                    <div class="purpose purpose-human"
+                         th:if="${food.foodType != null and #strings.equalsIgnoreCase(food.foodType, 'Human Consumption')}">
+                        <span aria-hidden="true">🥗</span>
+                        <span>Human Consumption<small>Food intended for people to eat.</small></span>
+                    </div>
+
+                    <div class="purpose purpose-animal"
+                         th:if="${food.foodType != null and #strings.equalsIgnoreCase(food.foodType, 'Animal Feed')}">
+                        <span aria-hidden="true">🐄</span>
+                        <span>Animal Feed<small>Food intended for animal feeding.</small></span>
+                    </div>
+
+                    <div class="purpose purpose-waste"
+                         th:if="${food.foodType != null and #strings.equalsIgnoreCase(food.foodType, 'Food Recovery / Waste Management')}">
+                        <span aria-hidden="true">♻️</span>
+                        <span>Food Recovery / Waste Management<small>For suitable recovery or waste-processing routes.</small></span>
+                    </div>
+
+                    <!-- Fallback for older or unexpected values -->
+                    <div class="purpose purpose-unknown"
+                         th:if="${food.foodType == null or
+                                 (!#strings.equalsIgnoreCase(food.foodType, 'Human Consumption')
+                                  and !#strings.equalsIgnoreCase(food.foodType, 'Animal Feed')
+                                  and !#strings.equalsIgnoreCase(food.foodType, 'Food Recovery / Waste Management'))}">
+                        <span aria-hidden="true">📦</span>
+                        <span th:text="${food.foodType != null ? food.foodType : 'Purpose not specified'}">Purpose not specified</span>
+                    </div>
+
+                    <!-- Details -->
+                    <div class="food-meta">
+                        <div class="meta-row">
+                            <span class="meta-icon">◷</span>
+                            <div>
+                                <span class="meta-label">Expiry date</span>
+                                <span th:text="${food.expiryDate != null ? food.expiryDate : 'Not provided'}">Date</span>
+                            </div>
+                        </div>
+
+                        <div class="meta-row">
+                            <span class="meta-icon">⌖</span>
+                            <div>
+                                <span class="meta-label">Pickup location</span>
+
+                                <a class="location-link"
+                                   th:if="${food.pickupLocation != null and !#strings.isEmpty(food.pickupLocation)}"
+                                   th:href="@{https://www.google.com/maps/search/(api=1,query=${food.pickupLocation})}"
+                                   target="_blank" rel="noopener noreferrer"
+                                   th:text="${food.pickupLocation}">View location</a>
+
+                                <span th:if="${food.pickupLocation == null or #strings.isEmpty(food.pickupLocation)}">
+                                    Location not provided
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="meta-row">
+                            <span class="meta-icon">●</span>
+                            <div>
+                                <span class="meta-label">Listing status</span>
+                                <span class="status"
+                                      th:text="${food.status != null ? food.status : 'Not specified'}"
+                                      th:classappend="${food.status != null ? ' status-' + #strings.toLowerCase(food.status) : ''}">AVAILABLE</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="food-card-footer">
+                    Need to coordinate collection?
+                    <a class="location-link" th:href="@{/donor/pickup-requests}">View pickup requests →</a>
+                    <form th:if="${food.expiryDate != null and food.expiryDate.isBefore(T(java.time.LocalDate).now())}"
+                          th:action="@{/donor/delete-expired-food/{id}(id=${food.id})}"
+                          method="post"
+                          onsubmit="return confirm('Are you sure you want to permanently delete this expired food?');">
+                        <button type="submit" class="delete-food-btn">
+                            Delete Expired Food
+                        </button>
+                    </form>
+                </div>
+            </article>
+
+            <!-- No listings at all -->
+            <div class="empty-state" th:if="${#lists.isEmpty(foods)}">
+                <div class="emoji">🥬</div>
+                <h3>Your food listings will appear here</h3>
+                <p>You haven't listed any food yet. Add your first surplus food listing to get started.</p>
+                <a th:href="@{/donor/add-food}" class="btn btn-solid">＋ Add Surplus Food</a>
+            </div>
+        </div>
+
+        <!-- Table view -->
+        <div class="table-wrap">
+            <table class="food-table">
+                <thead>
+                <tr>
+                    <th>Food</th>
+                    <th>Quantity</th>
+                    <th>Type</th>
+                    <th>Expiry date</th>
+                    <th>Pickup location</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="food : ${foods}">
+                    <td><span class="table-food-name" th:text="${food.foodName}">Food name</span></td>
+                    <td th:text="${food.quantity}">0</td>
+                    <td th:text="${food.foodType}">Food type</td>
+                    <td th:text="${food.expiryDate}">Date</td>
+                    <td th:text="${food.pickupLocation}">Location</td>
+                    <td>
+                        <span class="status"
+                              th:text="${food.status != null ? food.status : 'Not specified'}"
+                              th:classappend="${food.status != null ? ' status-' + #strings.toLowerCase(food.status) : ''}">AVAILABLE</span>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(foods)}">
+                    <td colspan="6" style="padding:30px;text-align:center;color:#77857b;">
+                        No food listings to display yet.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="empty-search" id="emptySearch">
+            No matching listings found. Try changing your search or filter.
+        </div>
+    </section>
+
+    <!-- Pickup coordination -->
+    <section class="panel" id="pickup-location" aria-labelledby="pickupHeading">
+        <div class="panel-head">
+            <div>
+                <h2 class="panel-title" id="pickupHeading">Pickup coordination</h2>
+                <p class="panel-subtitle">Make collection easier by keeping pickup details clear.</p>
+            </div>
+        </div>
+
+        <div class="pickup-panel">
+            <div>
+                <h3>Help recipients find your food</h3>
+                <p>
+                    Every listing shows its pickup location. Open the link to check it on Google Maps,
+                    then review pickup requests to coordinate with recipients before collection.
+                    A live map with donor and recipient pins can be added later, once verified
+                    coordinates are available in the application.
+                </p>
+                <a th:href="@{/donor/pickup-requests}" class="btn btn-solid">View Pickup Requests →</a>
+            </div>
+
+            <div class="map-placeholder" role="note" aria-label="Map integration placeholder">
+                <div class="map-pin">📍</div>
+                <strong>Pickup map integration ready</strong>
+                <span>Use each listing's pickup location to open the map. This area never shows made-up live locations.</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Impact -->
+    <section class="impact" id="impact" aria-labelledby="impactHeading">
+        <div>
+            <div class="impact-label">🌱 Our shared mission</div>
+            <h2 id="impactHeading">Surplus food can make a difference.</h2>
+            <p>
+                By listing surplus food and coordinating collection, you help connect it with people
+                and organizations that need it. Verified impact numbers can be shown here once the
+                application records the required data.
+            </p>
+        </div>
+        <div class="impact-art">
+            <img data-logo th:src="@{/images/annsavak-logo.png}" src="/images/annsavak-logo.png" alt="AnnSavak logo">
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div>© <span id="currentYear"></span> <strong>AnnSevak</strong> · Food rescue network</div>
+        <div>Less waste. More purpose. 🌿</div>
+    </footer>
+</main>
+
+<script>
+    /* ------------------------------------------------------------
+       Logo: if the first path fails, try the usual static folders
+       ------------------------------------------------------------ */
+    (function () {
+        // static/images/annsavak-logo.png is served by Spring Boot at /images/annsavak-logo.png
+        var paths = [
+            "/img/", "/assets/", "/assets/images/", "/uploads/", "/logo/"
+        ].map(function (folder) { return folder + "annsavak-logo.png"; });
+
+        document.querySelectorAll("img[data-logo]").forEach(function (img) {
+            var index = 0;
+            img.addEventListener("error", function () {
+                if (index < paths.length) {
+                    img.src = paths[index++];
+                } else {
+                    // Nothing found: show a simple letter instead of a broken icon
+                    img.replaceWith(document.createTextNode("A"));
+                }
+            });
+            // Re-check in case the first request already failed before this script ran
+            if (img.complete && img.naturalWidth === 0) {
+                img.dispatchEvent(new Event("error"));
+            }
+        });
+    })();
+
+    /* ------------------------------------------------------------
+       Date and footer year
+       ------------------------------------------------------------ */
+    (function () {
+        var now = new Date();
+        document.getElementById("todayDate").textContent =
+            now.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+        document.getElementById("currentYear").textContent = now.getFullYear();
+    })();
+
+    /* ------------------------------------------------------------
+       Mobile sidebar
+       ------------------------------------------------------------ */
+    (function () {
+        var sidebar = document.getElementById("sidebar");
+        var overlay = document.getElementById("sidebarOverlay");
+        var button = document.getElementById("menuButton");
+
+        function setOpen(open) {
+            sidebar.classList.toggle("open", open);
+            overlay.classList.toggle("open", open);
+            button.setAttribute("aria-expanded", String(open));
+        }
+
+        button.addEventListener("click", function () {
+            setOpen(!sidebar.classList.contains("open"));
+        });
+        overlay.addEventListener("click", function () { setOpen(false); });
+        sidebar.querySelectorAll("a").forEach(function (link) {
+            link.addEventListener("click", function () { setOpen(false); });
+        });
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") setOpen(false);
+        });
+    })();
+
+    /* ------------------------------------------------------------
+       Food listings: expiry labels, search, filters, sort, views
+       ------------------------------------------------------------ */
+    (function () {
+        var panel       = document.getElementById("food-listings");
+        var grid        = document.getElementById("foodGrid");
+        var search      = document.getElementById("foodSearch");
+        var typeFilter  = document.getElementById("foodTypeFilter");
+        var sortSelect  = document.getElementById("foodSort");
+        var chipBox     = document.getElementById("statusChips");
+        var emptySearch = document.getElementById("emptySearch");
+        var expiringBox = document.getElementById("expiringCount");
+
+        var cards = Array.from(grid.querySelectorAll(".food-card"));
+        var activeStatus = "";
+        var DAY = 24 * 60 * 60 * 1000;
+
+        function clean(value) {
+            return (value || "").trim().toLocaleLowerCase();
+        }
+
+        function expiryTime(value) {
+            var time = Date.parse(value);
+            return isNaN(time) ? Infinity : time;
+        }
+
+        /* Expiry pill on each card + "expiring soon" counter */
+        function showExpiryLabels() {
+            var today = new Date();
+            today.setHours(0, 0, 0, 0);
+            var soonCount = 0;
+
+            cards.forEach(function (card) {
+                var pill = card.querySelector("[data-expiry-pill]");
+                var time = expiryTime(card.dataset.expiry);
+                if (!pill || time === Infinity) return;
+
+                var days = Math.round((time - today.getTime()) / DAY);
+
+                if (days < 0) {
+                    pill.textContent = "Expired";
+                    pill.classList.add("expired");
+                } else if (days === 0) {
+                    pill.textContent = "Expires today";
+                    pill.classList.add("soon");
+                    soonCount++;
+                } else if (days <= 2) {
+                    pill.textContent = "Expires in " + days + (days === 1 ? " day" : " days");
+                    pill.classList.add("soon");
+                    soonCount++;
+                } else {
+                    pill.textContent = days + " days left";
+                }
+            });
+
+            expiringBox.textContent = soonCount;
+        }
+
+        /* Fill the food-type dropdown from the listings */
+        function buildTypeOptions() {
+            var types = cards
+                .map(function (card) { return (card.dataset.foodType || "").trim(); })
+                .filter(Boolean);
+
+            Array.from(new Set(types)).sort().forEach(function (type) {
+                var option = document.createElement("option");
+                option.value = type;
+                option.textContent = type;
+                typeFilter.appendChild(option);
+            });
+        }
+
+        /* Status chips: All, Available, Pending... */
+        function buildStatusChips() {
+            var statuses = cards
+                .map(function (card) { return (card.dataset.status || "").trim(); })
+                .filter(Boolean);
+
+            var names = [""].concat(Array.from(new Set(statuses)).sort());
+
+            names.forEach(function (name) {
+                var chip = document.createElement("button");
+                chip.type = "button";
+                chip.className = "chip" + (name === "" ? " active" : "");
+                chip.dataset.status = name;
+                chip.textContent = name === "" ? "All" : name.charAt(0) + name.slice(1).toLowerCase();
+                chipBox.appendChild(chip);
+            });
+
+            chipBox.addEventListener("click", function (event) {
+                var chip = event.target.closest(".chip");
+                if (!chip) return;
+
+                activeStatus = chip.dataset.status;
+                chipBox.querySelectorAll(".chip").forEach(function (item) {
+                    item.classList.toggle("active", item === chip);
+                });
+                applyFilters();
+            });
+
+            if (names.length <= 1) chipBox.style.display = "none";
+        }
+
+        function compareCards(a, b, mode) {
+            if (mode === "name-asc")  return clean(a.dataset.foodName).localeCompare(clean(b.dataset.foodName));
+            if (mode === "name-desc") return clean(b.dataset.foodName).localeCompare(clean(a.dataset.foodName));
+            if (mode === "type-asc")  return clean(a.dataset.foodType).localeCompare(clean(b.dataset.foodType));
+            if (mode === "expiry-asc") {
+                var first = expiryTime(a.dataset.expiry);
+                var second = expiryTime(b.dataset.expiry);
+                return first === second ? 0 : (first < second ? -1 : 1);
+            }
+            return 0;
+        }
+
+        function applyFilters() {
+            var query = clean(search.value);
+            var type = clean(typeFilter.value);
+            var status = clean(activeStatus);
+            var visible = [];
+
+            cards.forEach(function (card) {
+                var matchesQuery =
+                    clean(card.dataset.foodName).includes(query) ||
+                    clean(card.dataset.foodType).includes(query) ||
+                    clean(card.dataset.foodLocation).includes(query);
+
+                var matchesType   = !type   || clean(card.dataset.foodType) === type;
+                var matchesStatus = !status || clean(card.dataset.status) === status;
+                var show = matchesQuery && matchesType && matchesStatus;
+
+                card.style.display = show ? "" : "none";
+                if (show) visible.push(card);
+            });
+
+            visible.sort(function (a, b) { return compareCards(a, b, sortSelect.value); });
+            visible.forEach(function (card) { grid.appendChild(card); });
+
+            var emptyState = grid.querySelector(".empty-state");
+            if (emptyState) grid.appendChild(emptyState);
+
+            emptySearch.style.display = cards.length > 0 && visible.length === 0 ? "block" : "none";
+        }
+
+        /* Cards / Table switch */
+        document.querySelectorAll(".view-switch button").forEach(function (button) {
+            button.addEventListener("click", function () {
+                document.querySelectorAll(".view-switch button").forEach(function (item) {
+                    item.classList.toggle("active", item === button);
+                });
+                panel.classList.toggle("table-mode", button.dataset.view === "table");
+            });
+        });
+
+        search.addEventListener("input", applyFilters);
+        typeFilter.addEventListener("change", applyFilters);
+        sortSelect.addEventListener("change", applyFilters);
+
+        showExpiryLabels();
+        buildTypeOptions();
+        buildStatusChips();
+    })();
+</script>
+
+</body>
+</html>

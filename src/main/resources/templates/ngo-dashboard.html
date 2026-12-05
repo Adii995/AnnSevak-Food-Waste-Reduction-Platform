@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>NGO Dashboard - AnnSavak</title>
+
+    <link rel="stylesheet"
+          th:href="@{/style.css}">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5faf7;
+            font-family: Arial, sans-serif;
+            color: #193328;
+        }
+
+
+        /* =========================
+           LAYOUT
+        ========================= */
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            width: 245px;
+            background: linear-gradient(
+                    180deg,
+                    #003d29,
+                    #005a3c
+            );
+
+            color: white;
+            padding: 25px 15px;
+
+            display: flex;
+            flex-direction: column;
+
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+        }
+
+
+        .logo {
+            padding: 5px 15px 30px;
+        }
+
+        .logo-title {
+            font-size: 29px;
+            font-weight: bold;
+        }
+
+        .logo-subtitle {
+            font-size: 11px;
+            color: #a9dfc2;
+            margin-top: 3px;
+        }
+
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+
+        .menu a {
+            color: #d9f0e3;
+            text-decoration: none;
+
+            padding: 13px 15px;
+
+            border-radius: 10px;
+
+            font-size: 14px;
+
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            transition: 0.2s;
+        }
+
+
+        .menu a:hover,
+        .menu a.active {
+            background: #08754b;
+            color: white;
+        }
+
+
+        .menu-icon {
+            width: 23px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 20px 12px;
+            text-align: center;
+            color: #d4ecdf;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+
+        /* =========================
+           MAIN
+        ========================= */
+
+        .main {
+            margin-left: 245px;
+            width: calc(100% - 245px);
+        }
+
+
+        /* =========================
+           TOPBAR
+        ========================= */
+
+        .topbar {
+            height: 70px;
+            background: white;
+
+            border-bottom: 1px solid #e3ebe6;
+
+            display: flex;
+            align-items: center;
+
+            padding: 0 25px;
+
+            gap: 25px;
+        }
+
+
+        .search {
+            max-width: 580px;
+            width: 100%;
+            position: relative;
+        }
+
+
+        .search input {
+            width: 100%;
+
+            padding: 12px 18px 12px 42px;
+
+            border: 1px solid #dce7e0;
+
+            border-radius: 9px;
+
+            font-size: 13px;
+
+            outline: none;
+        }
+
+
+        .search span {
+            position: absolute;
+            left: 15px;
+            top: 11px;
+            font-size: 17px;
+        }
+
+
+        .top-right {
+            margin-left: auto;
+
+            display: flex;
+            align-items: center;
+
+            gap: 18px;
+        }
+
+
+        .location {
+            font-size: 13px;
+            color: #35614c;
+        }
+
+
+        .notification {
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+
+        .avatar {
+            width: 42px;
+            height: 42px;
+
+            background: #16804f;
+            color: white;
+
+            border-radius: 50%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-weight: bold;
+        }
+
+
+        .profile-name {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+
+        .profile-role {
+            font-size: 11px;
+            color: #789083;
+            margin-top: 3px;
+        }
+
+
+        /* =========================
+           CONTENT
+        ========================= */
+
+        .content {
+            padding: 24px;
+        }
+
+
+        /* =========================
+           WELCOME
+        ========================= */
+
+        .welcome {
+            min-height: 125px;
+
+            background: linear-gradient(
+                    100deg,
+                    #e8f8ed,
+                    #f3fbf5
+            );
+
+            border: 1px solid #dcefe2;
+
+            border-radius: 14px;
+
+            padding: 25px;
+
+            display: flex;
+            align-items: center;
+
+            margin-bottom: 18px;
+        }
+
+
+        .welcome-icon {
+            width: 65px;
+            height: 65px;
+
+            background: #d6f3df;
+
+            border-radius: 50%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 32px;
+
+            margin-right: 18px;
+        }
+
+
+        .welcome h1 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+
+        .welcome h1 span {
+            color: #08754b;
+        }
+
+
+        .welcome p {
+            margin: 8px 0 0;
+            color: #557266;
+            font-size: 13px;
+        }
+
+
+        .welcome-action {
+            margin-left: auto;
+        }
+
+
+        .primary-btn {
+            background: #075d3c;
+            color: white;
+
+            border: none;
+
+            padding: 13px 20px;
+
+            border-radius: 8px;
+
+            text-decoration: none;
+
+            font-size: 13px;
+            font-weight: bold;
+
+            display: inline-block;
+        }
+
+
+        .primary-btn:hover {
+            background: #064d33;
+        }
+
+
+        /* =========================
+           STAT CARDS
+        ========================= */
+
+        .stats {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(4, 1fr);
+
+            gap: 15px;
+
+            margin-bottom: 18px;
+        }
+
+
+        .stat-card {
+            background: white;
+
+            border: 1px solid #e0eae4;
+
+            border-radius: 12px;
+
+            padding: 17px;
+
+            display: flex;
+            align-items: center;
+
+            box-shadow:
+                    0 3px 10px
+                    rgba(0,0,0,0.025);
+        }
+
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+
+            border-radius: 50%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 23px;
+
+            margin-right: 13px;
+
+            background: #e3f7e9;
+        }
+
+
+        .stat-title {
+            font-size: 12px;
+            color: #64796e;
+        }
+
+
+        .stat-number {
+            font-size: 25px;
+            font-weight: bold;
+
+            margin-top: 4px;
+
+            color: #172f25;
+        }
+
+
+        .stat-sub {
+            font-size: 10px;
+            color: #82948b;
+
+            margin-top: 3px;
+        }
+
+
+        /* =========================
+           GRID
+        ========================= */
+
+        .two-column {
+            display: grid;
+
+            grid-template-columns:
+                    1.4fr 1fr;
+
+            gap: 18px;
+
+            margin-bottom: 18px;
+        }
+
+
+        .panel {
+            background: white;
+
+            border: 1px solid #e0eae4;
+
+            border-radius: 13px;
+
+            padding: 17px;
+
+            box-shadow:
+                    0 3px 10px
+                    rgba(0,0,0,0.025);
+        }
+
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 14px;
+        }
+
+
+        .panel-title {
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+
+        .view-all {
+            color: #08754b;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+
+        /* =========================
+           MAP PLACEHOLDER
+        ========================= */
+
+        .map-box {
+            height: 300px;
+
+            border-radius: 10px;
+
+            background:
+                    linear-gradient(
+                            135deg,
+                            #eaf2ec,
+                            #d9e8df
+                    );
+
+            position: relative;
+
+            overflow: hidden;
+        }
+
+
+        .map-label {
+            position: absolute;
+
+            background: white;
+
+            padding: 12px 16px;
+
+            border-radius: 10px;
+
+            box-shadow:
+                    0 5px 15px
+                    rgba(0,0,0,0.12);
+
+            left: 50%;
+            top: 40%;
+
+            transform: translate(-50%, -50%);
+
+            font-size: 12px;
+
+            text-align: center;
+        }
+
+
+        .map-pin {
+            font-size: 25px;
+        }
+
+
+        .map-footer {
+            position: absolute;
+
+            bottom: 12px;
+            left: 12px;
+
+            background: white;
+
+            padding: 8px 12px;
+
+            border-radius: 8px;
+
+            font-size: 10px;
+
+            color: #60766b;
+        }
+
+
+        /* =========================
+           FOOD LIST
+        ========================= */
+
+        .food-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+
+        .food-item {
+            display: grid;
+
+            grid-template-columns:
+                    55px 1fr auto;
+
+            gap: 10px;
+
+            align-items: center;
+
+            padding: 8px;
+
+            border-bottom: 1px solid #edf2ef;
+        }
+
+
+        .food-item:last-child {
+            border-bottom: none;
+        }
+
+
+        .food-image {
+            width: 55px;
+            height: 55px;
+
+            object-fit: cover;
+
+            border-radius: 8px;
+
+            background: #edf3ef;
+        }
+
+
+        .food-name {
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+
+        .food-info {
+            font-size: 10px;
+            color: #7b8d84;
+
+            margin-top: 4px;
+
+            line-height: 1.5;
+        }
+
+
+        .available-badge {
+            display: inline-block;
+
+            padding: 5px 8px;
+
+            background: #e0f6e8;
+
+            color: #147647;
+
+            border-radius: 15px;
+
+            font-size: 9px;
+
+            margin-bottom: 5px;
+        }
+
+
+        .request-btn {
+            display: block;
+
+            background: #08754b;
+
+            color: white;
+
+            text-decoration: none;
+
+            padding: 7px 10px;
+
+            border-radius: 6px;
+
+            font-size: 10px;
+
+            text-align: center;
+        }
+
+
+        /* =========================
+           CATEGORIES
+        ========================= */
+
+        .categories {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(5, 1fr);
+
+            gap: 8px;
+        }
+
+
+        .category {
+            border: 1px solid #e1ebe5;
+
+            border-radius: 9px;
+
+            padding: 13px 5px;
+
+            text-align: center;
+        }
+
+
+        .category-icon {
+            font-size: 22px;
+        }
+
+
+        .category-name {
+            font-size: 9px;
+            margin-top: 7px;
+        }
+
+
+        .category-count {
+            font-weight: bold;
+            font-size: 14px;
+
+            margin-top: 6px;
+        }
+
+
+        /* =========================
+           ACTIVITY
+        ========================= */
+
+        .activity {
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            padding: 10px 0;
+
+            border-bottom: 1px solid #edf2ef;
+        }
+
+
+        .activity:last-child {
+            border-bottom: none;
+        }
+
+
+        .activity-icon {
+            width: 31px;
+            height: 31px;
+
+            border-radius: 50%;
+
+            background: #e6f6eb;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+
+        .activity-text {
+            font-size: 11px;
+        }
+
+
+        .activity-time {
+            font-size: 9px;
+            color: #8a9991;
+
+            margin-top: 3px;
+        }
+
+
+        /* =========================
+           QUICK ACTIONS
+        ========================= */
+
+        .quick-actions {
+            display: grid;
+
+            grid-template-columns:
+                    1fr 1fr;
+
+            gap: 9px;
+        }
+
+
+        .quick-action {
+            padding: 14px;
+
+            border: 1px solid #dcece2;
+
+            border-radius: 9px;
+
+            text-decoration: none;
+
+            color: #20543d;
+
+            background: #f8fcf9;
+        }
+
+
+        .quick-action:hover {
+            background: #edf8f1;
+        }
+
+
+        .quick-icon {
+            font-size: 20px;
+        }
+
+
+        .quick-title {
+            font-size: 11px;
+            font-weight: bold;
+
+            margin-top: 7px;
+        }
+
+
+        .quick-sub {
+            font-size: 9px;
+            color: #83938b;
+
+            margin-top: 3px;
+        }
+
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media(max-width:1000px) {
+
+            .stats {
+                grid-template-columns:
+                        repeat(2, 1fr);
+            }
+
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+
+        @media(max-width:750px) {
+
+            .sidebar {
+                width: 70px;
+            }
+
+            .logo-title,
+            .logo-subtitle,
+            .menu span:not(.menu-icon),
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .main {
+                margin-left: 70px;
+                width: calc(100% - 70px);
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .welcome-action {
+                margin-left: 0;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="dashboard">
+
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <div class="logo-title">
+                🌿 AnnSavak
+            </div>
+
+            <div class="logo-subtitle">
+                Good Food • Greater Impact
+            </div>
+
+        </div>
+
+
+        <nav class="menu">
+
+            <a href="/ngo/dashboard"
+               class="active">
+
+                <span class="menu-icon">⌂</span>
+
+                <span>Dashboard</span>
+
+            </a>
+
+
+            <a href="/ngo/available-food">
+
+                <span class="menu-icon">🍽</span>
+
+                <span>Food Listings</span>
+
+            </a>
+
+
+            <a href="/ngo/my-requests">
+
+                <span class="menu-icon">📋</span>
+
+                <span>My Requests</span>
+
+            </a>
+
+
+            <a href="#">
+
+                <span class="menu-icon">♥</span>
+
+                <span>Donations & Impact</span>
+
+            </a>
+
+
+            <a href="#">
+
+                <span class="menu-icon">♙</span>
+
+                <span>NGO Profile</span>
+
+            </a>
+
+
+            <a href="#">
+
+                <span class="menu-icon">⚙</span>
+
+                <span>Settings</span>
+
+            </a>
+
+        </nav>
+
+
+        <div class="sidebar-bottom">
+
+            🌱
+
+            <br><br>
+
+            Together we can reduce food waste
+            and fight hunger.
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN
+    ====================================================== -->
+
+    <main class="main">
+
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+
+            <div class="search">
+
+                <span>⌕</span>
+
+                <input
+                        type="text"
+                        placeholder="Search restaurants, food items, or location...">
+
+            </div>
+
+
+            <div class="top-right">
+
+                <div class="location">
+
+                    📍 Delhi, India
+
+                </div>
+
+
+                <div class="notification">
+
+                    🔔
+
+                </div>
+
+
+                <div class="profile">
+
+                    <div class="avatar">
+
+                        NGO
+
+                    </div>
+
+
+                    <div>
+
+                        <div class="profile-name"
+                             th:text="${ngo.name}">
+
+                            NGO Name
+
+                        </div>
+
+                        <div class="profile-role">
+
+                            Verified NGO
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+
+        <div class="content">
+
+
+            <!-- =================================================
+                 WELCOME
+            ================================================== -->
+
+            <section class="welcome">
+
+
+                <div class="welcome-icon">
+
+                    🌱
+
+                </div>
+
+
+                <div>
+
+                    <h1>
+
+                        Welcome back,
+
+                        <span th:text="${ngo.name}">
+                            NGO
+                        </span>!
+
+                    </h1>
+
+
+                    <p>
+
+                        Find surplus food from nearby restaurants
+                        and help reduce food waste.
+
+                    </p>
+
+                </div>
+
+
+                <div class="welcome-action">
+
+                    <a href="/ngo/available-food"
+                       class="primary-btn">
+
+                        🍱 Find Surplus Food
+
+                    </a>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =================================================
+                 STATISTICS
+            ================================================== -->
+
+            <section class="stats">
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        🍽
+                    </div>
+
+                    <div>
+
+                        <div class="stat-title">
+                            Available Food Listings
+                        </div>
+
+                        <div class="stat-number"
+                             th:text="${availableFoodCount}">
+                            0
+                        </div>
+
+                        <div class="stat-sub">
+                            currently available
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        🏪
+                    </div>
+
+                    <div>
+
+                        <div class="stat-title">
+                            Restaurants
+                        </div>
+
+                        <div class="stat-number">
+
+                            <span
+                                    th:text="${#lists.size(foods)}">
+                                0
+                            </span>
+
+                        </div>
+
+                        <div class="stat-sub">
+                            with available food
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        🍱
+                    </div>
+
+                    <div>
+
+                        <div class="stat-title">
+                            Food Received
+                        </div>
+
+                        <div class="stat-number">
+
+                            <span
+                                    th:text="${totalFoodReceived}">
+                                0
+                            </span>
+
+                            kg
+
+                        </div>
+
+                        <div class="stat-sub">
+                            successfully collected
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        👥
+                    </div>
+
+                    <div>
+
+                        <div class="stat-title">
+                            My Requests
+                        </div>
+
+                        <div class="stat-number"
+                             th:text="${myRequestCount}">
+                            0
+                        </div>
+
+                        <div class="stat-sub">
+                            food requests made
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =================================================
+                 MAP + RESTAURANTS
+            ================================================== -->
+
+            <section class="two-column">
+
+
+                <!-- MAP -->
+
+                <div class="panel">
+
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <div class="panel-title">
+
+                                📍 Restaurants Near You
+
+                            </div>
+
+                            <div style="
+                                font-size:10px;
+                                color:#84948b;
+                                margin-top:4px;
+                            ">
+
+                                Showing available food locations
+
+                            </div>
+
+                        </div>
+
+
+                        <a href="/ngo/available-food"
+                           class="view-all">
+
+                            View All →
+
+                        </a>
+
+                    </div>
+
+
+                    <div class="map-box">
+
+                        <div class="map-label">
+
+                            <div class="map-pin">
+                                📍
+                            </div>
+
+                            <strong>
+                                Restaurant Locations
+                            </strong>
+
+                            <br>
+
+                            <span style="color:#718078;">
+                                Click a restaurant to view location
+                            </span>
+
+                        </div>
+
+
+                        <div class="map-footer">
+
+                            🟢 NGO Location
+
+                            &nbsp;&nbsp;
+
+                            🟠 Food Available
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- FOOD LIST -->
+
+                <div class="panel">
+
+
+                    <div class="panel-header">
+
+                        <div class="panel-title">
+
+                            🍽 Nearby Restaurants & Available Food
+
+                        </div>
+
+
+                        <a href="/ngo/available-food"
+                           class="view-all">
+
+                            View All →
+
+                        </a>
+
+                    </div>
+
+
+                    <div class="food-list">
+
+
+                        <div class="food-item"
+                             th:each="food, stat : ${foods}"
+                             th:if="${stat.index < 5}">
+
+
+                            <div>
+
+                                <img
+                                        th:if="${food.image != null}"
+                                        class="food-image"
+
+                                        th:src="@{'/uploads/' + ${food.image}}"
+
+                                        alt="Food">
+
+                            </div>
+
+
+                            <div>
+
+                                <div class="food-name"
+                                     th:text="${food.foodName}">
+
+                                    Food
+
+                                </div>
+
+
+                                <div class="food-info">
+
+                                    🏪
+
+                                    <span
+                                            th:text="${food.restaurant.name}">
+
+                                        Restaurant
+
+                                    </span>
+
+                                    <br>
+
+                                    📍
+
+                                    <span
+                                            th:text="${food.pickupLocation}">
+
+                                        Location
+
+                                    </span>
+
+                                    <br>
+
+                                    🍱
+
+                                    <span
+                                            th:text="${food.quantity}">
+
+                                        0
+
+                                    </span>
+
+                                    servings
+
+                                </div>
+
+                            </div>
+
+
+                            <div>
+
+                                <span class="available-badge">
+
+                                    Food Available
+
+                                </span>
+
+
+                                <form
+                                        th:action="@{'/ngo/request-food/' + ${food.id}}"
+                                        method="post">
+
+                                    <input
+                                            type="hidden"
+                                            th:name="${_csrf.parameterName}"
+                                            th:value="${_csrf.token}">
+
+                                    <button
+                                            type="submit"
+                                            class="request-btn"
+                                            style="border:none; cursor:pointer; width:100%;">
+
+                                        Request
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+
+                        <div
+                                th:if="${#lists.isEmpty(foods)}"
+                                style="
+                                text-align:center;
+                                padding:40px;
+                                color:#82928a;
+                            ">
+
+                            🍱
+
+                            <br><br>
+
+                            No food available right now.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =================================================
+                 BOTTOM
+            ================================================== -->
+
+            <section class="two-column">
+
+
+                <!-- CATEGORIES -->
+
+                <div class="panel">
+
+                    <div class="panel-header">
+
+                        <div class="panel-title">
+
+                            🥗 Food Categories
+
+                        </div>
+
+                        <a href="/ngo/available-food"
+                           class="view-all">
+
+                            View All →
+
+                        </a>
+
+                    </div>
+
+
+                    <div class="categories">
+
+
+                        <div class="category">
+
+                            <div class="category-icon">
+                                🍛
+                            </div>
+
+                            <div class="category-name">
+                                Cooked Meals
+                            </div>
+
+                            <div class="category-count"
+                                 th:text="${availableFoodCount}">
+                                0
+                            </div>
+
+                        </div>
+
+
+                        <div class="category">
+
+                            <div class="category-icon">
+                                🫓
+                            </div>
+
+                            <div class="category-name">
+                                Roti / Bread
+                            </div>
+
+                            <div class="category-count">
+                                —
+                            </div>
+
+                        </div>
+
+
+                        <div class="category">
+
+                            <div class="category-icon">
+                                🍎
+                            </div>
+
+                            <div class="category-name">
+                                Fruits
+                            </div>
+
+                            <div class="category-count">
+                                —
+                            </div>
+
+                        </div>
+
+
+                        <div class="category">
+
+                            <div class="category-icon">
+                                🍪
+                            </div>
+
+                            <div class="category-name">
+                                Snacks
+                            </div>
+
+                            <div class="category-count">
+                                —
+                            </div>
+
+                        </div>
+
+
+                        <div class="category">
+
+                            <div class="category-icon">
+                                🥤
+                            </div>
+
+                            <div class="category-name">
+                                Beverages
+                            </div>
+
+                            <div class="category-count">
+                                —
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- RECENT ACTIVITY -->
+
+                <div class="panel">
+
+                    <div class="panel-header">
+
+                        <div class="panel-title">
+
+                            🕐 Recent Activity
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="activity">
+
+                        <div class="activity-icon">
+                            🍱
+                        </div>
+
+                        <div>
+
+                            <div class="activity-text">
+
+                                You currently have
+
+                                <strong
+                                        th:text="${myRequestCount}">
+                                    0
+                                </strong>
+
+                                food requests.
+
+                            </div>
+
+                            <div class="activity-time">
+                                Your activity
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="activity">
+
+                        <div class="activity-icon">
+                            ✓
+                        </div>
+
+                        <div>
+
+                            <div class="activity-text">
+
+                                <strong
+                                        th:text="${acceptedCount}">
+                                    0
+                                </strong>
+
+                                requests accepted.
+
+                            </div>
+
+                            <div class="activity-time">
+                                Request status
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="activity">
+
+                        <div class="activity-icon">
+                            🚚
+                        </div>
+
+                        <div>
+
+                            <div class="activity-text">
+
+                                <strong
+                                        th:text="${collectedCount}">
+                                    0
+                                </strong>
+
+                                food pickups completed.
+
+                            </div>
+
+                            <div class="activity-time">
+                                Successfully collected
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =================================================
+                 QUICK ACTIONS
+            ================================================== -->
+
+            <section class="panel">
+
+                <div class="panel-header">
+
+                    <div class="panel-title">
+
+                        ⚡ Quick Actions
+
+                    </div>
+
+                </div>
+
+
+                <div class="quick-actions">
+
+
+                    <a href="/ngo/available-food"
+                       class="quick-action">
+
+                        <div class="quick-icon">
+                            🍱
+                        </div>
+
+                        <div class="quick-title">
+                            Request Food
+                        </div>
+
+                        <div class="quick-sub">
+                            Send request to restaurant
+                        </div>
+
+                    </a>
+
+
+                    <a href="/ngo/available-food"
+                       class="quick-action">
+
+                        <div class="quick-icon">
+                            📍
+                        </div>
+
+                        <div class="quick-title">
+                            View Restaurants
+                        </div>
+
+                        <div class="quick-sub">
+                            Find nearby food
+                        </div>
+
+                    </a>
+
+
+                    <a href="/ngo/my-requests"
+                       class="quick-action">
+
+                        <div class="quick-icon">
+                            📋
+                        </div>
+
+                        <div class="quick-title">
+                            My Requests
+                        </div>
+
+                        <div class="quick-sub">
+                            Track your requests
+                        </div>
+
+                    </a>
+
+
+                    <a href="#"
+                       class="quick-action">
+
+                        <div class="quick-icon">
+                            📊
+                        </div>
+
+                        <div class="quick-title">
+                            Impact Report
+                        </div>
+
+                        <div class="quick-sub">
+                            See your impact
+                        </div>
+
+                    </a>
+
+                </div>
+
+            </section>
+
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

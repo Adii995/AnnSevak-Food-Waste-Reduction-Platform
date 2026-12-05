@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Pickup Requests - AnnSevak</title>
+
+    <link rel="stylesheet"
+          th:href="@{/style.css}">
+
+    <style>
+
+        body {
+            margin: 0;
+            background: #f5faf7;
+            font-family: Arial, sans-serif;
+            color: #183126;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: auto;
+            padding: 35px 20px;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .top h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .top p {
+            margin: 7px 0 0;
+            color: #718078;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            padding: 11px 16px;
+            border-radius: 8px;
+            background: #075d39;
+            color: white;
+            font-size: 13px;
+        }
+
+        .request-card {
+            background: white;
+            border: 1px solid #e1ebe5;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.04);
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .request-id {
+            color: #7a8980;
+            font-size: 12px;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fff3d8;
+            color: #d18300;
+        }
+
+        .accepted {
+            background: #e4f7eb;
+            color: #16804d;
+        }
+
+        .rejected {
+            background: #ffeded;
+            color: #d83b34;
+        }
+
+        .collected {
+            background: #e5f0ff;
+            color: #286ab2;
+        }
+
+        .request-body {
+            display: grid;
+            grid-template-columns: 100px 1fr 1fr;
+            gap: 18px;
+            align-items: center;
+        }
+
+        .food-image {
+            width: 100px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 10px;
+            background: #edf3ef;
+        }
+
+        .food-name {
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .detail {
+            font-size: 12px;
+            color: #718078;
+            line-height: 1.8;
+        }
+
+        .ngo-name {
+            font-weight: bold;
+            color: #2b4035;
+            margin-bottom: 6px;
+        }
+
+        .actions {
+            margin-top: 18px;
+            padding-top: 15px;
+            border-top: 1px solid #edf1ee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .btn {
+            border: none;
+            padding: 9px 15px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .accept {
+            background: #08724a;
+            color: white;
+        }
+
+        .reject {
+            background: #fff0ef;
+            color: #d13b34;
+        }
+
+        .collect {
+            background: #e8f2ff;
+            color: #2568a9;
+        }
+
+        .empty {
+            background: white;
+            border: 1px solid #e1ebe5;
+            border-radius: 14px;
+            text-align: center;
+            padding: 70px 20px;
+            color: #819087;
+        }
+
+        .empty-icon {
+            font-size: 50px;
+            margin-bottom: 12px;
+        }
+
+        @media(max-width:700px) {
+
+            .top {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .request-body {
+                grid-template-columns: 1fr;
+            }
+
+            .food-image {
+                width: 100%;
+                height: 160px;
+            }
+
+            .actions {
+                justify-content: flex-start;
+                flex-wrap: wrap;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="page">
+
+    <div class="top">
+
+        <div>
+
+            <h1>
+                🚚 Pickup Requests
+            </h1>
+
+            <p>
+                Recipients requesting your surplus food
+            </p>
+
+        </div>
+
+        <a th:href="${isDonorDashboard} ? @{/donor/dashboard} : @{/restaurant/dashboard}"
+           class="back-btn">
+            ← Dashboard
+        </a>
+
+    </div>
+
+
+    <!-- REQUESTS -->
+
+    <div th:if="${!#lists.isEmpty(requests)}">
+
+        <div class="request-card"
+             th:each="request : ${requests}">
+
+
+            <div class="request-header">
+
+                <span class="request-id">
+
+                    Request #
+
+                    <span th:text="${request.id}">
+                        1
+                    </span>
+
+                </span>
+
+
+                <span class="status"
+                      th:classappend="${request.status == 'PENDING'} ? 'pending' :
+                                      (${request.status == 'ACCEPTED'} ? 'accepted' :
+                                      (${request.status == 'REJECTED'} ? 'rejected' : 'collected'))"
+                      th:text="${request.status}">
+
+                    PENDING
+
+                </span>
+
+            </div>
+
+
+            <div class="request-body">
+
+
+                <!-- Food Image -->
+
+                <div>
+
+                    <img
+                            class="food-image"
+
+                            th:if="${request.food.image != null}"
+
+                            th:src="@{'/uploads/' + ${request.food.image}}"
+
+                            alt="Food">
+
+                </div>
+
+
+                <!-- Food -->
+
+                <div>
+
+                    <div class="food-name"
+                         th:text="${request.food.foodName}">
+
+                        Food Name
+
+                    </div>
+
+
+                    <div class="detail">
+
+                        🍱 Quantity:
+
+                        <strong
+                                th:text="${request.food.quantity}">
+
+                            0
+
+                        </strong>
+
+                        servings
+
+                        <br>
+
+                        🌿 Type:
+
+                        <span
+                                th:text="${request.food.foodType}">
+
+                            VEG
+
+                        </span>
+
+                        <br>
+
+                        📍 Pickup:
+
+                        <span
+                                th:text="${request.food.pickupLocation}">
+
+                            Location
+
+                        </span>
+
+                        <br>
+
+                        📅 Expiry:
+
+                        <span
+                                th:text="${request.food.expiryDate}">
+
+                            Date
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- NGO Details and Recipient Location -->
+
+                <div>
+
+                    <div class="ngo-name">
+                        👥 Recipient Details
+                    </div>
+
+                    <div class="detail">
+
+                        Name:
+                        <strong th:text="${request.ngo.name}">
+                            NGO
+                        </strong>
+
+                        <br>
+
+                        Email:
+                        <span th:text="${request.ngo.email}">
+            email
+        </span>
+
+                        <br>
+
+                        Requested:
+                        <span th:text="${request.createdAt}">
+            Date
+        </span>
+
+                        <br>
+
+                        📍 Recipient Location:
+
+                        <span th:if="${request.recipientLatitude != null and request.recipientLongitude != null}">
+            <a th:href="${'https://www.google.com/maps?q=' + request.recipientLatitude + ',' + request.recipientLongitude}"
+               target="_blank"
+               rel="noopener noreferrer">
+                View on Google Maps
+            </a>
+        </span>
+
+                        <span th:if="${request.recipientLatitude == null or request.recipientLongitude == null}">
+            Location unavailable
+        </span>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+            <!-- ACTIONS -->
+
+            <div class="actions"
+                 th:if="${request.status == 'PENDING'}">
+
+
+                <form
+                        method="post"
+                        th:action="${isDonorDashboard} ? @{/donor/pickup-requests/{id}/reject(id=${request.id})} : @{/restaurant/pickup-requests/{id}/reject(id=${request.id})}">
+
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}">
+
+                    <button
+                            type="submit"
+                            class="btn reject">
+
+                        ✕ Reject
+
+                    </button>
+
+                </form>
+
+
+                <form
+                        method="post"
+                        th:action="${isDonorDashboard} ? @{/donor/pickup-requests/{id}/accept(id=${request.id})} : @{/restaurant/pickup-requests/{id}/accept(id=${request.id})}">
+
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}">
+
+                    <button
+                            type="submit"
+                            class="btn accept">
+
+                        ✓ Accept Request
+
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- COLLECT -->
+
+            <div class="actions"
+                 th:if="${request.status == 'ACCEPTED'}">
+
+
+                <form
+                        method="post"
+                        th:action="${isDonorDashboard} ? @{/donor/pickup-requests/{id}/collected(id=${request.id})} : @{/restaurant/pickup-requests/{id}/collected(id=${request.id})}">
+
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}">
+
+                    <button
+                            type="submit"
+                            class="btn collect">
+
+                        🚚 Mark as Collected
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- EMPTY -->
+
+    <div class="empty"
+         th:if="${#lists.isEmpty(requests)}">
+
+        <div class="empty-icon">
+            🚚
+        </div>
+
+        <h2>
+            No Pickup Requests
+        </h2>
+
+        <p>
+            Once an NGO requests your surplus food,
+            the request will appear here.
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

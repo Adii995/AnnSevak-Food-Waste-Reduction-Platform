@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Complaint - AnnSevak</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --green-900: #0b3a2c;
+            --green-700: #12684a;
+            --lime: #9ccc3c;
+            --lime-light: #eaf4d3;
+            --text: #14291f;
+            --text-light: #61736a;
+            --border: #d9e3dc;
+            --error: #c0392b;
+            --error-bg: #fdecea;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Manrope', Arial, sans-serif;
+            color: var(--text);
+            line-height: 1.5;
+
+            /* soft green glow in two corners + faint dot grid */
+            background:
+                    radial-gradient(circle at 10% 12%, rgba(156, 204, 60, 0.38), transparent 40%),
+                    radial-gradient(circle at 90% 88%, rgba(18, 104, 74, 0.30), transparent 42%),
+                    radial-gradient(rgba(11, 58, 44, 0.09) 1px, transparent 1px) 0 0 / 22px 22px,
+                    #edf3e8;
+            background-attachment: fixed;
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 20px;
+        }
+
+        /* ---------- card ---------- */
+
+        .card {
+            width: 100%;
+            max-width: 640px;
+            padding: 44px 48px;
+            background: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 28px;
+            box-shadow: 0 30px 80px -25px rgba(11, 58, 44, 0.45);
+        }
+
+        .logo {
+            display: block;
+            width: 150px;
+            max-width: 100%;
+            margin-bottom: 28px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 8px;
+        }
+
+        .header-icon {
+            flex: none;
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: var(--lime-light);
+            font-size: 24px;
+        }
+
+        .card-header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--green-900);
+        }
+
+        .subtitle {
+            margin: 0 0 26px;
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        /* ---------- success / error messages ---------- */
+
+        .message {
+            display: flex;
+            gap: 10px;
+            margin: 0 0 22px;
+            padding: 13px 16px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .message.success { background: var(--lime-light); color: #2f5a1c; }
+        .message.error   { background: var(--error-bg);  color: var(--error); }
+
+        /* ---------- form ---------- */
+
+        .field { margin-bottom: 20px; }
+
+        .field label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 0 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            outline: none;
+            background: #fff;
+            font: inherit;
+            font-size: 14px;
+            color: var(--text);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .field select {
+            height: 48px;
+            cursor: pointer;
+        }
+
+        .field textarea {
+            min-height: 150px;
+            padding: 12px 14px;
+            resize: vertical;
+        }
+
+        .field textarea::placeholder { color: #9aa9a2; }
+
+        .field select:focus,
+        .field textarea:focus {
+            border-color: var(--green-700);
+            box-shadow: 0 0 0 4px rgba(18, 104, 74, 0.1);
+        }
+
+        .field select:user-invalid,
+        .field textarea:user-invalid { border-color: var(--error); }
+
+        .char-count {
+            margin: 6px 0 0;
+            font-size: 12px;
+            text-align: right;
+            color: var(--text-light);
+        }
+
+        .submit-button {
+            width: 100%;
+            height: 54px;
+            margin-top: 8px;
+            border: 0;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #0f5a40, #1a7a56);
+            font: inherit;
+            font-size: 15.5px;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 12px 24px -8px rgba(18, 104, 74, 0.55);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 28px -8px rgba(18, 104, 74, 0.6);
+        }
+
+        .submit-button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+            transform: none;
+        }
+
+        .note {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: var(--lime-light);
+            font-size: 12.5px;
+            color: #3d5a4c;
+        }
+
+        :focus-visible {
+            outline: 3px solid rgba(156, 204, 60, 0.7);
+            outline-offset: 2px;
+        }
+
+        /* ---------- mobile ---------- */
+
+        @media (max-width: 560px) {
+            .page { padding: 0; }
+            .card { padding: 28px 20px; border-radius: 0; }
+            .card-header h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page">
+    <div class="card">
+
+        <img src="/images/annsavak-logo.png" alt="AnnSavak" class="logo">
+
+        <div class="card-header">
+            <div class="header-icon">🛡️</div>
+            <h1>Submit a Complaint</h1>
+        </div>
+        <p class="subtitle">Help keep the AnnSevak community safe and trustworthy.</p>
+
+        <!-- messages from the controller -->
+        <p th:if="${success}" class="message success">
+            <span>✅</span><span th:text="${success}"></span>
+        </p>
+        <p th:if="${error}" class="message error">
+            <span>⚠️</span><span th:text="${error}"></span>
+        </p>
+
+        <form id="complaintForm" th:action="@{/complaints}" method="post">
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <div class="field">
+                <label for="reportedUserId">User or organization to report</label>
+                <select id="reportedUserId" name="reportedUserId" required>
+                    <option value="">Select a user</option>
+                    <option th:each="user : ${users}"
+                            th:value="${user.id}"
+                            th:text="${user.name}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="complaintReason">Reason</label>
+                <select id="complaintReason" name="complaintReason" required>
+                    <option value="">Select a reason</option>
+                    <option value="Food safety concern">Food safety concern</option>
+                    <option value="Fraud or misleading information">Fraud or misleading information</option>
+                    <option value="Abusive behaviour">Abusive behaviour</option>
+                    <option value="Fake listing">Fake listing</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="description">Complaint details</label>
+                <textarea id="description"
+                          name="description"
+                          maxlength="5000"
+                          placeholder="Explain what happened..."
+                          required></textarea>
+                <p class="char-count"><span id="charCount">0</span> / 5000</p>
+            </div>
+
+            <button type="submit" class="submit-button" id="submitButton">Submit Complaint</button>
+
+            <div class="note">
+                <span>🔒</span>
+                <span>Submit only genuine complaints. The admin will review the details.</span>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script th:inline="none">
+    var form = document.getElementById('complaintForm');
+    var description = document.getElementById('description');
+    var charCount = document.getElementById('charCount');
+    var submitButton = document.getElementById('submitButton');
+
+    // live character counter for the details box
+    description.addEventListener('input', function () {
+        charCount.textContent = description.value.length;
+    });
+
+    // stop double submits
+    form.addEventListener('submit', function () {
+        if (!form.checkValidity()) return;
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Submitting...';
+    });
+</script>
+
+</body>
+</html>

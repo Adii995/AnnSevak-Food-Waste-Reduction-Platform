@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login - AnnSavak</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="auth-page">
+
+<div class="auth-layout">
+
+    <!-- LEFT SIDE -->
+
+    <section class="auth-intro">
+
+        <div class="intro-circle intro-circle-one"></div>
+        <div class="intro-circle intro-circle-two"></div>
+
+        <div class="intro-content">
+
+            <div class="brand-row">
+
+                <img src="/images/annsavak-logo.png"
+                     alt="AnnSavak Logo"
+                     class="intro-logo">
+
+                <div class="brand-message">
+                    <span>LESS FOOD WASTE</span>
+                    <span>MORE HAPPY PLATES</span>
+                    <i></i>
+                </div>
+
+            </div>
+
+
+            <h2>
+                Good food should never
+                <span>go to waste.</span>
+            </h2>
+
+
+            <p class="intro-text">
+                Connect surplus food with people, animals and
+                communities that need it.
+            </p>
+
+
+            <div class="impact-list">
+
+                <div class="impact-item">
+
+                    <div class="impact-icon">
+                        ♡
+                    </div>
+
+                    <div>
+                        <strong>Reduce<br>Food Waste</strong>
+
+                        <i></i>
+
+                        <small>
+                            Give surplus food a
+                            meaningful destination.
+                        </small>
+                    </div>
+
+                </div>
+
+
+                <div class="impact-item">
+
+                    <div class="impact-icon">
+                        ♧
+                    </div>
+
+                    <div>
+                        <strong>Support<br>Communities</strong>
+
+                        <i></i>
+
+                        <small>
+                            Help organizations
+                            serve people in need.
+                        </small>
+                    </div>
+
+                </div>
+
+
+                <div class="impact-item">
+
+                    <div class="impact-icon">
+                        🌱
+                    </div>
+
+                    <div>
+                        <strong>Create Greater<br>Impact</strong>
+
+                        <i></i>
+
+                        <small>
+                            Build a cleaner and
+                            more sustainable future.
+                        </small>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="intro-bottom">
+
+                <div class="intro-quote">
+                    Together<br>
+                    for a better<br>
+                    tomorrow.
+                </div>
+
+
+                <div class="rescue-visual">
+
+                    <div class="visual-circle circle-one"></div>
+
+                    <div class="visual-circle circle-two"></div>
+
+                    <div class="visual-leaf leaf-one">
+                        🌿
+                    </div>
+
+                    <div class="visual-leaf leaf-two">
+                        🍃
+                    </div>
+
+
+                    <div class="rescue-box">
+
+                        <span class="food-item">🥬</span>
+                        <span class="food-item">🥕</span>
+                        <span class="food-item">🍅</span>
+                        <span class="food-item">🥦</span>
+                        <span class="food-item">🫑</span>
+
+                    </div>
+
+
+                    <div class="visual-message">
+
+                        <strong>
+                            RESCUE • SHARE • CARE
+                        </strong>
+
+                        <span>
+                            EVERY MEAL MATTERS
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- RIGHT SIDE -->
+
+    <section class="auth-card-area">
+
+        <div class="right-decoration right-decoration-one"></div>
+
+        <div class="right-decoration right-decoration-two"></div>
+
+
+        <div class="auth-card">
+
+            <div th:if="${success}"
+                 style="color: green; padding: 12px; margin-bottom: 15px;"
+                 th:text="${success}">
+            </div>
+
+<!--            <div th:if="${success}"-->
+<!--                 class="success-message"-->
+<!--                 th:text="${success}">-->
+<!--            </div>-->
+
+            <div th:if="${error}"
+                 class="error-message"
+                 th:text="${error}">
+            </div>
+
+            <div class="auth-header">
+
+                <img src="/images/annsavak-logo.png"
+                     alt="AnnSavak Logo"
+                     class="auth-logo">
+
+
+                <h1>
+                    Welcome Back!
+                </h1>
+
+                <div th:if="${success}" class="success-message" role="alert"
+                     th:text="${success}"></div>
+
+                <div th:if="${error}" class="error-message" role="alert"
+                     th:text="${error}"></div>
+
+
+
+                <p>
+                    Login to continue your journey towards
+                    a better tomorrow.
+                </p>
+
+            </div>
+
+            <div id="loginMessage" class="login-message" role="alert" hidden></div>
+            <form action="/login" method="post">
+
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+
+                <div class="auth-field">
+
+                    <label for="username">
+                        Registered Email
+                    </label>
+
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">
+                            ✉
+                        </span>
+
+
+                        <input type="text"
+                               id="username"
+                               name="username"
+                               placeholder="Enter your email or mobile number"
+                               autocomplete="username"
+                               required>
+
+                    </div>
+
+                </div>
+
+
+                <div class="auth-field">
+
+                    <div class="password-label">
+
+                        <label for="password">
+                            Password
+                        </label>
+
+
+                        <a href="/forgot-password"
+                           class="forgot-link">
+                            Forgot Password?
+                        </a>
+
+                    </div>
+
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">
+                            🔒
+                        </span>
+
+
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               placeholder="Enter your password"
+                               autocomplete="current-password"
+                               required>
+
+
+                        <button type="button"
+                                class="password-toggle"
+                                onclick="togglePassword()">
+
+                            👁
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- Google reCAPTCHA -->
+
+                <div class="auth-field" style="margin-bottom: 20px;">
+
+                    <div class="g-recaptcha"
+                         data-sitekey="6Le84C4uAAAAANuD-uTDjvcMMpd0_MjTO0VRvyFd">
+                    </div>
+
+                </div>
+
+
+                <button type="submit"
+                        class="login-button">
+
+                    <span>
+                        Login
+                    </span>
+
+                    <span class="button-arrow">
+                        →
+                    </span>
+
+                </button>
+
+            </form>
+
+
+            <div class="auth-divider">
+                <span>OR</span>
+            </div>
+
+
+            <div class="security-note">
+
+                <span class="security-icon">
+                    ✓
+                </span>
+
+                <div>
+
+                    <strong>
+                        Secure & Trusted Platform
+                    </strong>
+
+                    <small>
+                        Your information is protected with us.
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div class="register-prompt">
+
+                <span>
+                    Don't have an account?
+                </span>
+
+                <a href="/register">
+                    Register Now
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<script>
+
+    function togglePassword() {
+
+        const password =
+            document.getElementById("password");
+
+        const button =
+            document.querySelector(".password-toggle");
+
+
+        if (password.type === "password") {
+
+            password.type = "text";
+
+            button.textContent = "🙈";
+
+        } else {
+
+            password.type = "password";
+
+            button.textContent = "👁";
+
+        }
+
+    }
+
+
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const params = new URLSearchParams(window.location.search);
+        const error = params.get("error");
+        const box = document.getElementById("loginMessage");
+
+        if (!box) return;
+
+        box.hidden = true;
+        box.textContent = "";
+        box.className = "login-message";
+
+        if (error === "pending") {
+            box.textContent =
+                "Your account is awaiting admin approval. Please try again after approval.";
+            box.classList.add("pending");
+        } else if (error === "suspended") {
+            box.textContent =
+                "Your account has been suspended. Please contact the administrator.";
+            box.classList.add("suspended");
+        } else if (error === "true") {
+            box.textContent =
+                "Invalid email or password. Please try again.";
+            box.classList.add("error");
+        } else if (error === "captcha") {
+            box.textContent =
+                "Please complete the CAPTCHA verification before logging in.";
+            box.classList.add("error");
+        }
+        else if (error === "rateLimit") {
+            box.textContent =
+                "Too many failed login attempts. Your IP is temporarily blocked for 2 hours. Please try again later.";
+            box.classList.add("error");
+        }
+        else if (params.get("error") === "sessionExpired") {
+            alert("Your admin session has expired due to 15 minutes of inactivity. Please log in again.");
+        }
+        else {
+            return;
+        }
+
+        box.hidden = false;
+        window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+        );
+    });
+</script>
+
+<!-- Google reCAPTCHA Script -->
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+</body>
+
+</html>
