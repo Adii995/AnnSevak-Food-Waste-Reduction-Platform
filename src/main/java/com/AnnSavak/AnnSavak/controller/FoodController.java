@@ -26,6 +26,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.util.UUID;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 
 @Controller
 public class FoodController {
@@ -302,6 +304,48 @@ public class FoodController {
                 reader.dispose();
             }
         }
+    }
+
+
+    @ExceptionHandler({
+            IllegalArgumentException.class,
+            IllegalStateException.class,
+            IOException.class
+    })
+    public String handleAddFoodError(
+            Exception exception,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes
+    ) {
+
+        String requestUri = request.getServletPath();
+
+        if (!requestUri.equals("/donor/add-food")
+                && !requestUri.equals("/restaurant/add-food")) {
+            throw new IllegalStateException(
+                    "Unexpected error while processing food listing."
+            );
+        }
+
+        String errorMessage;
+
+        if (exception instanceof IOException) {
+            errorMessage =
+                    "Unable to process the food photo. Please try another JPG or PNG image.";
+        } else {
+            errorMessage = exception.getMessage();
+
+            if (errorMessage == null || errorMessage.isBlank()) {
+                errorMessage = "Unable to add food. Please check your details and try again.";
+            }
+        }
+
+        redirectAttributes.addFlashAttribute(
+                "errorMessage",
+                errorMessage
+        );
+
+        return "redirect:" + requestUri;
     }
 
     @PostMapping("/donor/delete-expired-food/{id}")

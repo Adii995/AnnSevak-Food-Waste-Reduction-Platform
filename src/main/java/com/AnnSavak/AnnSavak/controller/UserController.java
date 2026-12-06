@@ -184,21 +184,50 @@ public class UserController {
         String resetLink = baseUrl
                 + "/reset-password?token=" + resetToken;
 
+
         String emailContent = """
-            <h2>AnnSevak - Password Reset</h2>
-            <p>We received a request to reset your password.</p>
-            <p>Click the link below to reset your password:</p>
-            <p>
-                <a href="%s">Reset Password</a>
-            </p>
-            <p>This link will expire in 15 minutes.</p>
-            <p>If you did not request this, you can ignore this email.</p>
-            """.formatted(resetLink);
+    <h2>Let's Get You Back to AnnSevak! 💚</h2>
+
+    <p>Hello %s,</p>
+
+    <p>We received a request to reset the password
+    for your AnnSevak account.</p>
+
+    <p>No worries! It happens. You can create a new password
+    and get back to being part of our mission.</p>
+
+    <p>Click the button below to reset your password:</p>
+
+    <p style="margin: 25px 0;">
+        <a href="%s"
+           style="background-color: #15803d;
+                  color: #ffffff;
+                  padding: 12px 24px;
+                  text-decoration: none;
+                  border-radius: 8px;
+                  font-weight: bold;">
+            Reset My Password
+        </a>
+    </p>
+
+    <p><b>Important:</b> This password reset link will expire
+    in 15 minutes.</p>
+
+    <p>If you did not request a password reset,
+    please ignore this email. Your password will remain unchanged.</p>
+
+    <p>Your account security matters to us.</p>
+
+    <br>
+    <p>Take care,</p>
+    <p><b>Team AnnSevak</b></p>
+    """.formatted(getUserDisplayName(user), resetLink);
+
 
         try {
             brevoEmailService.sendEmail(
                     user.getEmail(),
-                    "AnnSevak - Password Reset",
+                    "AnnSevak - Password Reset Request",
                     emailContent
             );
         } catch (Exception e) {
@@ -665,16 +694,36 @@ public class UserController {
         userRepository.save(user);
 
 // Send welcome email after successful registration
+
         String emailContent = """
-    <h2>Welcome to AnnSevak!</h2>
-    <p>Thank you for registering with AnnSevak.</p>
-    <p>Your registration has been submitted successfully.</p>
-    <p>Your account is currently pending admin approval.</p>
-    <p>We will notify you when your account status is updated.</p>
+    <h2>Welcome to AnnSevak! 🌱</h2>
+
+    <p>Hello %s,</p>
+
+    <p>We're delighted to welcome you to the AnnSevak family!</p>
+
+    <p>Thank you for taking the initiative to become part of our
+    mission to reduce food wastage and help communities in need.</p>
+
+    <h3>Your registration has been received successfully!</h3>
+
+    <p>Our team is currently reviewing your registration.
+    Your account is pending admin approval.</p>
+
+    <p>Once your account is reviewed, we'll notify you by email
+    about the next steps.</p>
+
+    <p>Every small effort makes a big difference. Together,
+    we can ensure that good food reaches people who need it
+    instead of going to waste. 💚</p>
+
+    <p>Thank you for being a part of this meaningful journey!</p>
+
     <br>
-    <p>Thank you for helping us reduce food wastage!</p>
+    <p>With gratitude,</p>
     <p><b>Team AnnSevak</b></p>
-    """;
+    """.formatted(getUserDisplayName(user));
+
 
         try {
             brevoEmailService.sendEmail(
@@ -691,6 +740,20 @@ public class UserController {
         }
 
         return "redirect:/login?registered=true";
+    }
+
+    private String getUserDisplayName(User user) {
+
+        if (user.getBusinessName() != null
+                && !user.getBusinessName().isBlank()) {
+            return user.getBusinessName();
+        }
+
+        if (user.getName() != null && !user.getName().isBlank()) {
+            return user.getName();
+        }
+
+        return "User";
     }
 
     private void savePhoto(User user, MultipartFile photo) throws IOException {

@@ -533,47 +533,131 @@ public class AdminController {
         String message;
 
         switch (status) {
+
             case "APPROVED":
-                subject = "AnnSevak - Your Account Has Been Approved";
+                subject = "Great News! Your AnnSevak Account Is Approved 🌱";
                 message = """
-                    <h2>Congratulations! Your AnnSevak account is approved.</h2>
-                    <p>Hello %s,</p>
-                    <p>Your organization has been reviewed and approved by the AnnSevak admin.</p>
-                    <p>Your account is now active. You can log in and start using AnnSevak.</p>
-                    <p>Thank you for joining AnnSevak!</p>
-                    """.formatted(getUserDisplayName(user));
+        <h2>Wonderful News! You're Officially Part of AnnSevak! 🎉</h2>
+
+        <p>Hello %s,</p>
+
+        <p>We are delighted to inform you that your organization
+        has successfully passed the AnnSevak registration review!</p>
+
+        <p><b>Your account has been approved and is now ready to use.</b></p>
+
+        <p>You can now log in to your AnnSevak account and begin
+        your journey towards making a meaningful difference.</p>
+
+        <p>By joining AnnSevak, you're helping us ensure that
+        surplus food reaches people and communities who need it,
+        rather than going to waste.</p>
+
+        <p>We are excited to have you as part of our growing family.
+        Together, let's turn surplus food into smiles! 💚</p>
+
+        <br>
+        <p>Warm wishes,</p>
+        <p><b>Team AnnSevak</b></p>
+        """.formatted(getUserDisplayName(user));
                 break;
+
+
 
             case "REJECTED":
-                subject = "AnnSevak - Account Review Update";
+                subject = "AnnSevak - An Update on Your Registration";
+
                 message = """
-                    <h2>AnnSevak Account Update</h2>
-                    <p>Hello %s,</p>
-                    <p>We regret to inform you that your organization registration was not approved.</p>
-                    <p>If you believe this decision was made in error, please contact the AnnSevak team.</p>
-                    """.formatted(getUserDisplayName(user));
+        <h2>Your AnnSevak Registration Update</h2>
+
+        <p>Hello %s,</p>
+
+        <p>Thank you for showing interest in becoming a part
+        of the AnnSevak family.</p>
+
+        <p>After carefully reviewing your registration details,
+        we regret to inform you that your organization could
+        not be approved at this time.</p>
+
+        <p>Please don't be discouraged. This does not mean
+        that your contribution towards reducing food wastage
+        is any less valuable.</p>
+
+        <p>If you believe there has been a misunderstanding,
+        or would like further clarification, please feel free
+        to contact the AnnSevak team.</p>
+
+        <p>We appreciate your interest and hope to connect
+        with you in the future.</p>
+
+        <br>
+        <p>With regards,</p>
+        <p><b>Team AnnSevak</b></p>
+        """.formatted(getUserDisplayName(user));
                 break;
+
+
 
             case "ACTIVE":
-                subject = "AnnSevak - Your Account Is Active";
+                subject = "Welcome Back! Your AnnSevak Account Is Active 💚";
+
                 message = """
-                    <h2>Your AnnSevak account is active!</h2>
-                    <p>Hello %s,</p>
-                    <p>Your account status has been updated to ACTIVE.</p>
-                    <p>You can now log in and access your AnnSevak account.</p>
-                    """.formatted(getUserDisplayName(user));
+        <h2>Good News! Your Account Is Active Again! 🎉</h2>
+
+        <p>Hello %s,</p>
+
+        <p>We are happy to let you know that your AnnSevak
+        account has been reactivated.</p>
+
+        <p><b>Your account is now ACTIVE, and you can once again
+        access your AnnSevak account.</b></p>
+
+        <p>We're glad to have you back as part of our mission
+        to reduce food wastage and help communities in need.</p>
+
+        <p>Your participation matters. Let's continue working
+        together to make sure that good food reaches those
+        who need it. 🌱</p>
+
+        <br>
+        <p>Warm regards,</p>
+        <p><b>Team AnnSevak</b></p>
+        """.formatted(getUserDisplayName(user));
                 break;
 
+
+
             case "SUSPENDED":
-                subject = "AnnSevak - Account Status Update";
+                subject = "AnnSevak - Important Update About Your Account";
+
                 message = """
-                    <h2>Your AnnSevak account has been suspended.</h2>
-                    <p>Hello %s,</p>
-                    <p>Your account status has been updated to SUSPENDED.</p>
-                    <p>You will not be able to access account features while it is suspended.</p>
-                    <p>Please contact the AnnSevak team if you need assistance.</p>
-                    """.formatted(getUserDisplayName(user));
+        <h2>An Important Update About Your AnnSevak Account</h2>
+
+        <p>Hello %s,</p>
+
+        <p>We would like to inform you that your AnnSevak
+        account has temporarily been suspended.</p>
+
+        <p>During this period, you will not be able to log in
+        or access the features of your account.</p>
+
+        <p>We understand that this may be inconvenient.
+        If you would like to understand the reason for this
+        action or need assistance, please contact the
+        AnnSevak team.</p>
+
+        <p>We value your participation in our mission and
+        appreciate your understanding.</p>
+
+        <p>We hope to resolve any concerns and welcome you
+        back to the AnnSevak community.</p>
+
+        <br>
+        <p>Regards,</p>
+        <p><b>Team AnnSevak</b></p>
+        """.formatted(getUserDisplayName(user));
                 break;
+
 
             default:
                 return;

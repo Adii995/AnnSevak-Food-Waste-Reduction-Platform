@@ -241,6 +241,23 @@ public class FoodRequestController {
                             : "/restaurant/pickup-requests");
         }
 
+        Food food = request.getFood();
+
+        if (food.getExpiryDate() == null
+                || food.getExpiryDate().isBefore(LocalDate.now())) {
+
+            request.setStatus("REJECTED");
+            foodRequestRepository.save(request);
+
+            food.setStatus("EXPIRED");
+            foodRepository.save(food);
+
+            return "redirect:" +
+                    ("DONOR".equals(restaurant.getAccountType())
+                            ? "/donor/pickup-requests"
+                            : "/restaurant/pickup-requests");
+        }
+
         request.setStatus("ACCEPTED");
         foodRequestRepository.save(request);
 
@@ -344,6 +361,22 @@ public class FoodRequestController {
         }
 
         if (!"ACCEPTED".equals(request.getStatus())) {
+            return "redirect:" +
+                    ("DONOR".equals(restaurant.getAccountType())
+                            ? "/donor/pickup-requests"
+                            : "/restaurant/pickup-requests");
+        }
+        Food food = request.getFood();
+
+        if (food.getExpiryDate() == null
+                || food.getExpiryDate().isBefore(LocalDate.now())) {
+
+            request.setStatus("REJECTED");
+            foodRequestRepository.save(request);
+
+            food.setStatus("EXPIRED");
+            foodRepository.save(food);
+
             return "redirect:" +
                     ("DONOR".equals(restaurant.getAccountType())
                             ? "/donor/pickup-requests"

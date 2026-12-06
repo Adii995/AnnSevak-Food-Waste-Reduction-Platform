@@ -571,6 +571,16 @@
         </p>
     </div>
 
+    <!-- Backend validation error -->
+    <div th:if="${errorMessage}"
+         role="alert"
+         style="margin-bottom: 18px; padding: 13px 16px;
+            background: #fdecec; color: #a93226;
+            border: 1px solid #f5c6cb; border-radius: 10px;
+            font-size: 14px;"
+         th:text="${errorMessage}">
+    </div>
+
     <form th:action="@{/donor/add-food}"
           method="post"
           enctype="multipart/form-data">
@@ -784,6 +794,7 @@
             </button>
         </div>
 
+
     </form>
 
 </main>
@@ -882,7 +893,9 @@
             dropzone.classList.remove('has-image');
             preview.removeAttribute('src');
             fileName.textContent = '';
-            alert('Please select a JPG or PNG image.');
+            imageError.textContent =
+                'Please select a JPG or PNG image.';
+
             return;
         }
 
