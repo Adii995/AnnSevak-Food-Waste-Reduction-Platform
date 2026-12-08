@@ -1,14 +1,989 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>AnnSavak</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AnnSevak - Food Rescue Network</title>
+
+    <meta name="description"
+          content="AnnSevak connects food donors with NGOs and recipient organizations to reduce food waste and nourish lives.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ---------- Theme ---------- */
+        :root {
+            --green: #1e8449;
+            --green-dark: #124b2c;
+            --green-soft: #e5f4e9;
+            --green-pale: #f5fbf6;
+            --orange: #f09a30;
+            --orange-soft: #fff2e0;
+            --text: #24352a;
+            --muted: #617267;
+            --white: #ffffff;
+            --border: #e0ece2;
+            --shadow: 0 16px 40px rgba(24, 90, 48, 0.11);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+            color: var(--text);
+            background: var(--white);
+            line-height: 1.65;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        a:focus-visible {
+            outline: 3px solid var(--orange);
+            outline-offset: 3px;
+        }
+
+        h1, h2, h3, h4 {
+            color: var(--green-dark);
+            line-height: 1.22;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1160px;
+            margin: 0 auto;
+        }
+
+        /* ---------- Navbar ---------- */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.93);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-inner {
+            min-height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .brand-name {
+            display: block;
+            color: var(--green-dark);
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .brand-tagline {
+            display: block;
+            color: var(--muted);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-menu a {
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-menu a:hover {
+            color: var(--green);
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* ---------- Buttons ---------- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 24px;
+            border: 1.5px solid var(--green);
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: var(--green);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--green-dark);
+        }
+
+        .btn-outline {
+            background: var(--white);
+            color: var(--green);
+        }
+
+        .btn-outline:hover {
+            background: var(--green-soft);
+        }
+
+        .btn-large {
+            padding: 14px 30px;
+            font-size: 15px;
+        }
+
+        /* ---------- Hero ---------- */
+        .hero {
+            padding: 85px 0 90px;
+            background:
+                    radial-gradient(circle at 92% 12%, var(--orange-soft), transparent 34%),
+                    radial-gradient(circle at 0% 100%, #daf0df, transparent 42%),
+                    var(--green-pale);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            align-items: center;
+            gap: 60px;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 6px 15px;
+            border-radius: 50px;
+            background: var(--green-soft);
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin: 22px 0 20px;
+            font-size: clamp(38px, 5.2vw, 62px);
+            font-weight: 800;
+            letter-spacing: -1.4px;
+        }
+
+        .hero h1 span {
+            color: var(--green);
+        }
+
+        .hero-text {
+            max-width: 560px;
+            margin-bottom: 32px;
+            color: var(--muted);
+            font-size: 17px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 13px;
+        }
+
+        .hero-card {
+            padding: 38px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 36px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .hero-card img {
+            width: 100%;
+            height: 270px;
+            object-fit: contain;
+        }
+
+        .hero-card p {
+            margin-top: 18px;
+            color: var(--green-dark);
+            font-weight: 700;
+        }
+
+        /* ---------- Common sections ---------- */
+        .section {
+            padding: 88px 0;
+            scroll-margin-top: 72px;
+        }
+
+        .section-pale {
+            background: var(--green-pale);
+        }
+
+        .section-heading {
+            max-width: 720px;
+            margin: 0 auto 46px;
+            text-align: center;
+        }
+
+        .section-heading h2 {
+            margin: 15px 0 12px;
+            font-size: clamp(28px, 3.8vw, 38px);
+            letter-spacing: -0.5px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+        }
+
+        .mission {
+            padding-bottom: 70px;
+        }
+
+        .mission .section-heading {
+            margin-bottom: 0;
+        }
+
+        /* ---------- Who can join ---------- */
+        .join-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 26px;
+        }
+
+        .join-card {
+            display: flex;
+            flex-direction: column;
+            padding: 32px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-top: 5px solid var(--green);
+            border-radius: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .join-card.recipient {
+            border-top-color: var(--orange);
+        }
+
+        .join-card h3 {
+            margin-bottom: 8px;
+            font-size: 22px;
+        }
+
+        .join-card > p {
+            margin-bottom: 22px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .type-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 28px;
+            list-style: none;
+        }
+
+        .type-list li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: var(--green-pale);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .recipient .type-list li {
+            background: #fffaf3;
+            border-color: #f8e7cd;
+        }
+
+        .type-list span {
+            font-size: 20px;
+        }
+
+        .join-card .btn {
+            margin-top: auto;
+            align-self: flex-start;
+        }
+
+        /* ---------- Food cards ---------- */
+        .three-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .info-card {
+            padding: 30px 24px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            text-align: center;
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .info-icon {
+            display: grid;
+            place-items: center;
+            width: 66px;
+            height: 66px;
+            margin: 0 auto 18px;
+            background: var(--green-soft);
+            border-radius: 20px;
+            font-size: 30px;
+        }
+
+        .info-card h3,
+        .info-card h4 {
+            margin-bottom: 9px;
+            font-size: 18px;
+        }
+
+        .info-card p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .sub-heading {
+            margin: 60px 0 26px;
+            text-align: center;
+        }
+
+        .sub-heading h3 {
+            margin-bottom: 6px;
+            font-size: 26px;
+        }
+
+        .sub-heading p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .purpose-card {
+            background: var(--green-pale);
+        }
+
+        .purpose-card .info-icon {
+            background: var(--white);
+        }
+
+        /* ---------- Steps ---------- */
+        .step-number {
+            display: grid;
+            place-items: center;
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 18px;
+            background: var(--green);
+            border: 6px solid var(--green-soft);
+            border-radius: 50%;
+            color: var(--white);
+            font-weight: 800;
+        }
+
+        /* ---------- Call to action ---------- */
+        .cta {
+            padding: 85px 0;
+        }
+
+        .cta-box {
+            padding: 58px 28px;
+            background: linear-gradient(135deg, #ddf2e2, #f5fbf6 55%, #fff2e0);
+            border: 1px solid #cbe5d1;
+            border-radius: 30px;
+            text-align: center;
+        }
+
+        .cta-box h2 {
+            margin-bottom: 12px;
+            font-size: clamp(27px, 3.6vw, 37px);
+        }
+
+        .cta-box p {
+            margin-bottom: 28px;
+            color: var(--muted);
+        }
+
+        /* ---------- Footer ---------- */
+        footer {
+            padding: 34px 0;
+            background: var(--green-pale);
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .footer-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 920px) {
+            .nav-menu {
+                display: none;
+            }
+
+            .hero {
+                padding: 60px 0;
+                text-align: center;
+            }
+
+            .hero-grid,
+            .join-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-text {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .hero-card {
+                width: 100%;
+                max-width: 430px;
+                margin: 0 auto;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .three-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 60px 0;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .container {
+                width: 92%;
+            }
+
+            .nav-inner {
+                gap: 8px;
+            }
+
+            .brand {
+                gap: 7px;
+            }
+
+            .brand img {
+                width: 36px;
+                height: 36px;
+            }
+
+            .brand-name {
+                font-size: 17px;
+            }
+
+            .brand-tagline {
+                display: none;
+            }
+
+            .nav-actions {
+                gap: 6px;
+            }
+
+            .nav-actions .btn {
+                padding: 7px 12px;
+                font-size: 12px;
+            }
+
+            .type-list {
+                grid-template-columns: 1fr;
+            }
+
+            .join-card {
+                padding: 24px 18px;
+            }
+
+            .hero-card {
+                padding: 24px;
+            }
+
+            .hero-card img {
+                height: 200px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            .btn,
+            .info-card {
+                transition: none;
+            }
+        }
+
+        /* ---------- Premium polish ---------- */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background-image: radial-gradient(#bfdcc6 1.2px, transparent 1.2px);
+            background-size: 26px 26px;
+            -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%);
+            mask-image: linear-gradient(to bottom, #000, transparent 85%);
+        }
+
+        .hero h1 span {
+            background: linear-gradient(90deg, #1e8449, #52a736);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .btn-primary {
+            box-shadow: 0 9px 20px rgba(30, 132, 73, 0.25);
+        }
+
+        .hero-card img {
+            height: 200px;
+        }
+
+        .flow {
+            margin-top: 22px;
+            list-style: none;
+            text-align: left;
+        }
+
+        .flow li {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 10px;
+            padding: 12px 15px;
+            background: var(--green-pale);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .flow span {
+            font-size: 21px;
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--green-dark);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .js .reveal {
+            opacity: 0;
+            translate: 0 28px;
+            transition: opacity 0.6s, translate 0.6s, transform 0.25s, box-shadow 0.25s;
+        }
+
+        .js .reveal.visible {
+            opacity: 1;
+            translate: 0 0;
+        }
+
+        @media (max-width: 920px) {
+            .js .menu-toggle {
+                display: block;
+            }
+
+            .nav-menu.open {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                padding: 20px 5%;
+                background: var(--white);
+                border-bottom: 1px solid var(--border);
+                box-shadow: var(--shadow);
+            }
+        }
+
+        @media (max-width: 420px) {
+            .brand-name {
+                font-size: 15px;
+            }
+
+            .nav-actions .btn {
+                padding: 6px 9px;
+            }
+
+            footer .brand-name {
+                font-size: 18px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .js .reveal {
+                opacity: 1;
+                translate: none;
+                transition: none;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-<h1>Welcome to AnnSavak</h1>
+<!-- Navbar -->
+<header class="navbar">
+    <div class="container nav-inner">
 
-<p>Surplus food ko waste hone se bachayein.</p>
+        <a th:href="@{/}" class="brand">
+            <img th:src="@{/images/annsavak-logo.png}" alt="AnnSevak Logo">
+            <span>
+                <span class="brand-name">AnnSevak</span>
+                <span class="brand-tagline">RESCUING FOOD · NOURISHING LIVES</span>
+            </span>
+        </a>
+
+        <nav class="nav-menu" id="nav-menu">
+            <a href="#who-can-join">Who Can Join</a>
+            <a href="#food-categories">Food Types</a>
+            <a href="#how-it-works">How It Works</a>
+        </nav>
+
+        <div class="nav-actions">
+            <a th:href="@{/login}" class="btn btn-outline">Login</a>
+            <a th:href="@{/register}" class="btn btn-primary">Register</a>
+            <button type="button" class="menu-toggle" aria-label="Open menu"
+                    aria-controls="nav-menu" aria-expanded="false">☰</button>
+        </div>
+
+    </div>
+</header>
+
+<main>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container hero-grid">
+
+            <div>
+                <span class="pill">A Food Rescue Network</span>
+
+                <h1>Good Food Should Never <span>Go to Waste.</span></h1>
+
+                <p class="hero-text">
+                    AnnSevak connects food donors with NGOs and recipient organizations
+                    to rescue surplus food, support communities and reduce food waste.
+                </p>
+
+                <div class="hero-buttons">
+                    <a th:href="@{/register}" class="btn btn-primary btn-large">Join AnnSevak →</a>
+                    <a href="#how-it-works" class="btn btn-outline btn-large">How It Works</a>
+                </div>
+            </div>
+
+            <div class="hero-card">
+                <img th:src="@{/images/annsavak-logo.png}" alt="AnnSevak Food Rescue Network">
+                <p>Less food waste. More happy plates.</p>
+                <ul class="flow">
+                    <li><span>🍱</span> Donor lists surplus food</li>
+                    <li><span>📩</span> Organization sends a request</li>
+                    <li><span>🤝</span> Food is put to good use</li>
+                </ul>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Mission -->
+    <section class="section mission">
+        <div class="container">
+            <div class="section-heading reveal">
+                <span class="pill">Our Mission</span>
+                <h2>Rescuing Surplus Food. Nourishing Lives.</h2>
+                <p>
+                    Every day, good food goes unused while many people and communities
+                    need it. AnnSevak provides a platform where food donors and recipient
+                    organizations can connect and make better use of surplus food.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Who can join -->
+    <section class="section section-pale" id="who-can-join">
+        <div class="container">
+
+            <div class="section-heading reveal">
+                <span class="pill">Be Part of the Change</span>
+                <h2>Who Can Join AnnSevak?</h2>
+                <p>AnnSevak welcomes food donors and recipient organizations who want to help reduce food waste.</p>
+            </div>
+
+            <div class="join-grid">
+
+                <div class="join-card reveal">
+                    <h3>🍱 Food Donors</h3>
+                    <p>Organizations and businesses with safe, surplus food that can be shared or recovered.</p>
+
+                    <ul class="type-list">
+                        <li><span>🍽️</span> Restaurant</li>
+                        <li><span>🏨</span> Hotel</li>
+                        <li><span>💍</span> Marriage Banquet Hall</li>
+                        <li><span>🥘</span> Catering Service</li>
+                        <li><span>🏥</span> Hospital</li>
+                        <li><span>🎪</span> Event / Exhibition</li>
+                    </ul>
+
+                    <a th:href="@{/register}" class="btn btn-primary">Register as Donor</a>
+                </div>
+
+                <div class="join-card recipient reveal">
+                    <h3>🤝 Recipient Organizations</h3>
+                    <p>Organizations that distribute, utilize or responsibly recover suitable surplus food.</p>
+
+                    <ul class="type-list">
+                        <li><span>🤲</span> NGO</li>
+                        <li><span>🏡</span> Old Age Home</li>
+                        <li><span>🧸</span> Child Care Home</li>
+                        <li><span>🛖</span> Shelter Home</li>
+                        <li><span>🌿</span> Composting Partner</li>
+                        <li><span>🚛</span> Waste Management Partner</li>
+                        <li><span>🐄</span> Gaushala</li>
+                    </ul>
+
+                    <a th:href="@{/register}" class="btn btn-primary">Register as Recipient</a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Food categories -->
+    <section class="section" id="food-categories">
+        <div class="container">
+
+            <div class="section-heading reveal">
+                <span class="pill">Food Classification</span>
+                <h2>Types of Food</h2>
+                <p>
+                    Food listings are classified by dietary type and intended purpose
+                    to help organizations identify suitable surplus food.
+                </p>
+            </div>
+
+            <div class="three-grid">
+                <div class="info-card reveal">
+                    <div class="info-icon">🥬</div>
+                    <h3>Vegetarian</h3>
+                    <p>Food prepared without meat or fish.</p>
+                </div>
+
+                <div class="info-card reveal">
+                    <div class="info-icon">🍗</div>
+                    <h3>Non-Vegetarian</h3>
+                    <p>Food containing meat, poultry or fish.</p>
+                </div>
+
+                <div class="info-card reveal">
+                    <div class="info-icon">🌱</div>
+                    <h3>Vegan</h3>
+                    <p>Food made without animal-derived ingredients.</p>
+                </div>
+            </div>
+
+            <div class="sub-heading">
+                <h3>Food Purpose</h3>
+                <p>Choose the intended use of surplus food.</p>
+            </div>
+
+            <div class="three-grid">
+                <div class="info-card purpose-card reveal">
+                    <div class="info-icon">🍱</div>
+                    <h4>Human Consumption</h4>
+                    <p>Suitable surplus food intended for people and NGOs, subject to food safety requirements.</p>
+                </div>
+
+                <div class="info-card purpose-card reveal">
+                    <div class="info-icon">🐾</div>
+                    <h4>Animal Feed</h4>
+                    <p>Suitable food intended for appropriate animal feeding.</p>
+                </div>
+
+                <div class="info-card purpose-card reveal">
+                    <div class="info-icon">♻️</div>
+                    <h4>Food Recovery / Waste Management</h4>
+                    <p>Food intended for suitable recovery or responsible waste processing.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section section-pale" id="how-it-works">
+        <div class="container">
+
+            <div class="section-heading reveal">
+                <span class="pill">Simple Process</span>
+                <h2>How AnnSevak Works</h2>
+                <p>A simple way to connect surplus food with organizations that can make use of it.</p>
+            </div>
+
+            <div class="three-grid">
+                <div class="info-card reveal">
+                    <div class="step-number">1</div>
+                    <h3>Donate Food</h3>
+                    <p>Food donors register and list their available surplus food.</p>
+                </div>
+
+                <div class="info-card reveal">
+                    <div class="step-number">2</div>
+                    <h3>Request Food</h3>
+                    <p>Recipient organizations explore available listings and submit requests.</p>
+                </div>
+
+                <div class="info-card reveal">
+                    <div class="step-number">3</div>
+                    <h3>Make an Impact</h3>
+                    <p>Connect, coordinate and help ensure suitable surplus food is put to use.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Call to action -->
+    <section class="cta">
+        <div class="container">
+            <div class="cta-box reveal">
+                <h2>Be a Part of the Food Rescue Movement</h2>
+                <p>Join AnnSevak and help create a future with less food waste and more nourishment.</p>
+                <a th:href="@{/register}" class="btn btn-primary btn-large">Get Started Today →</a>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Footer -->
+<footer>
+    <div class="container footer-inner">
+
+        <a th:href="@{/}" class="brand">
+            <img th:src="@{/images/annsavak-logo.png}" alt="AnnSevak Logo">
+            <span class="brand-name">AnnSevak</span>
+        </a>
+
+        <p>© 2026 AnnSevak. Rescuing Surplus Food. Nourishing Lives.</p>
+
+    </div>
+</footer>
+
+<script>
+    // Mobile menu
+    const toggle = document.querySelector('.menu-toggle');
+    const menu = document.querySelector('.nav-menu');
+
+    function setMenu(open) {
+        menu.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', open);
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        toggle.textContent = open ? '✕' : '☰';
+    }
+
+    toggle.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+    menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false)));
+    document.documentElement.classList.add('js');
+
+    // Fade in cards while scrolling
+    const items = document.querySelectorAll('.reveal');
+
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        items.forEach(item => observer.observe(item));
+    } else {
+        items.forEach(item => item.classList.add('visible'));
+    }
+</script>
 
 </body>
 </html>
