@@ -2,8 +2,6 @@ package com.AnnSavak.AnnSavak.repository;
 
 import com.AnnSavak.AnnSavak.entity.Food;
 import org.springframework.data.jpa.repository.JpaRepository;
-import jakarta.persistence.LockModeType;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import java.util.Optional;
@@ -21,7 +19,9 @@ public interface FoodRepository extends JpaRepository<Food, Long> {
     );
     List<Food> findByRestaurantIdAndStatus(Long restaurantId, String status);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT f FROM Food f WHERE f.id = :foodId")
+    @Query(
+            value = "SELECT * FROM foods WHERE id = :foodId FOR UPDATE",
+            nativeQuery = true
+    )
     Optional<Food> findByIdForUpdate(@Param("foodId") Long foodId);
 }

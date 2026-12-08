@@ -1267,8 +1267,15 @@
                               data-status=${food.status}">
 
                 <div class="food-photo">
+
+<!--                  /*  <img th:if="${food.image != null and !#strings.isEmpty(food.image)}"-->
+<!--                         th:src="@{'/uploads/' + ${food.image}}"-->
+<!--                         th:alt="${food.foodName}"-->
+<!--                         loading="lazy">-->
+<!--                    */-->
+
                     <img th:if="${food.image != null and !#strings.isEmpty(food.image)}"
-                         th:src="@{'/uploads/' + ${food.image}}"
+                         th:src="${#strings.startsWith(food.image, 'http') ? food.image : '/uploads/' + food.image}"
                          th:alt="${food.foodName}"
                          loading="lazy">
 

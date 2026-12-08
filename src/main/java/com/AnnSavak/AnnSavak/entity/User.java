@@ -47,6 +47,7 @@ public class User {
 
     private String mobile;
 
+    @Column(length = 1000)
     private String ownerPhoto;
 
     private String status;

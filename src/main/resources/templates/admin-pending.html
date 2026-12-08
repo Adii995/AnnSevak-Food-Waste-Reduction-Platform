@@ -655,10 +655,10 @@
                 <td>
                     <a th:if="${org.ownerPhoto != null && !org.ownerPhoto.isBlank()}"
                        class="link photo-link"
-                       th:href="@{/uploads/{photo}(photo=${org.ownerPhoto})}"
+                       th:href="${#strings.startsWith(org.ownerPhoto, 'http') ? org.ownerPhoto : '/uploads/' + org.ownerPhoto}"
                        target="_blank"
                        rel="noopener noreferrer">
-                        <img th:src="@{/uploads/{photo}(photo=${org.ownerPhoto})}" alt="Owner photo">
+                        <img th:src="${org.ownerPhoto != null and #strings.startsWith(org.ownerPhoto, 'http') ? org.ownerPhoto : '/uploads/' + org.ownerPhoto}" alt="Owner photo">
                         <span>View photo</span>
                     </a>
                     <span th:if="${org.ownerPhoto == null || org.ownerPhoto.isBlank()}" class="none">

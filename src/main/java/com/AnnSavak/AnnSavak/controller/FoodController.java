@@ -21,29 +21,32 @@ import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+//import java.nio.file.Files;
+//import java.nio.file.Path;
+//import java.nio.file.Paths;
 import java.time.LocalDate;
-import java.util.UUID;
+//import java.util.UUID;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-
+import com.AnnSavak.AnnSavak.service.CloudinaryService;
 @Controller
 public class FoodController {
 
     private final FoodRepository foodRepository;
     private final UserRepository userRepository;
     private final FoodRequestRepository foodRequestRepository;
+    private final CloudinaryService cloudinaryService;
 
     public FoodController(
             FoodRepository foodRepository,
             UserRepository userRepository,
-            FoodRequestRepository foodRequestRepository) {
+            FoodRequestRepository foodRequestRepository,
+            CloudinaryService cloudinaryService) {
 
         this.foodRepository = foodRepository;
         this.userRepository = userRepository;
         this.foodRequestRepository = foodRequestRepository;
+        this.cloudinaryService=cloudinaryService;
     }
 
     @GetMapping("/restaurant/add-food")
@@ -137,7 +140,8 @@ public class FoodController {
         }
 
 
-        String extension = validateFoodImage(imageFile);
+        //String extension = validateFoodImage(imageFile);
+        validateFoodImage(imageFile);
 
         // Find logged-in user
         User restaurant = userRepository
@@ -194,25 +198,32 @@ public class FoodController {
         // Initial status
         food.setStatus("AVAILABLE");
 
-        // Save uploaded image
-        Path uploadPath = Paths.get("uploads").toAbsolutePath().normalize();
-        Files.createDirectories(uploadPath);
-
-
-        String fileName = UUID.randomUUID() + extension;
-        Path filePath = uploadPath.resolve(fileName).normalize();
-
-        // Ensure target remains inside the uploads directory
-        if (!filePath.startsWith(uploadPath)) {
-            throw new IOException("Invalid upload path.");
-        }
-
-        try (var input = imageFile.getInputStream()) {
-            Files.copy(input, filePath);
-        }
-        food.setImage(fileName);
+//        // Save uploaded image
+//        Path uploadPath = Paths.get("uploads").toAbsolutePath().normalize();
+//        Files.createDirectories(uploadPath);
+//
+//
+//        String fileName = UUID.randomUUID() + extension;
+//        Path filePath = uploadPath.resolve(fileName).normalize();
+//
+//        // Ensure target remains inside the uploads directory
+//        if (!filePath.startsWith(uploadPath)) {
+//            throw new IOException("Invalid upload path.");
+//        }
+//
+//        try (var input = imageFile.getInputStream()) {
+//            Files.copy(input, filePath);
+//        }
+//        food.setImage(fileName);
 
         // Save food to database
+        // Upload food image to Cloudinary
+        String imageUrl = cloudinaryService.uploadImage(
+                imageFile,
+                "annsavak/food"
+        );
+
+        food.setImage(imageUrl);
         foodRepository.save(food);
 
         // Redirect based on the user's account type

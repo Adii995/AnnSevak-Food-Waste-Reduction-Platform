@@ -37,9 +37,12 @@ public class Food {
 
     private String pickupLocation;
 
+    @Column(length = 1000)
     private String image;
 
     private String status;
+
+
 
     @ManyToOne
     @JoinColumn(name = "restaurant_id")
@@ -151,4 +154,6 @@ public class Food {
     public void setRestaurant(User restaurant) {
         this.restaurant = restaurant;
     }
+
+
 }

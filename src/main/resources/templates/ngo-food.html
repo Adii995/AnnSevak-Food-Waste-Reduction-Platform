@@ -215,7 +215,7 @@
 
                     th:if="${food.image != null}"
 
-                    th:src="@{'/uploads/' + ${food.image}}"
+                    th:src="${#strings.startsWith(food.image, 'http') ? food.image : '/uploads/' + food.image}"
 
                     alt="Food Image">
 

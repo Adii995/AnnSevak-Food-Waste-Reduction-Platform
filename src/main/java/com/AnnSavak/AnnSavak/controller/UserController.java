@@ -13,12 +13,13 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.ui.Model;
 import java.nio.charset.StandardCharsets;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+//import java.nio.file.Files;
+//import java.nio.file.Path;
 import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.security.core.session.SessionInformation;
-import java.nio.file.Paths;
+//import java.nio.file.Paths;
 import java.util.UUID;
+import com.AnnSavak.AnnSavak.service.CloudinaryService;
 import com.AnnSavak.AnnSavak.security.ForgotPasswordRateLimitService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,6 +48,7 @@ public class UserController {
     private final SignupRateLimitService signupRateLimitService;
     private final BrevoEmailService brevoEmailService;
     private final SessionRegistry sessionRegistry;
+    private final CloudinaryService cloudinaryService;
 
     @Value("${app.base-url}")
     private String appBaseUrl;
@@ -55,13 +57,15 @@ public class UserController {
                           PasswordEncoder passwordEncoder,
                           SignupRateLimitService signupRateLimitService,BrevoEmailService brevoEmailService,
                           ForgotPasswordRateLimitService forgotPasswordRateLimitService,
-                          SessionRegistry sessionRegistry) {
+                          SessionRegistry sessionRegistry,
+                          CloudinaryService cloudinaryService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.signupRateLimitService = signupRateLimitService;
         this.brevoEmailService=brevoEmailService;
         this.forgotPasswordRateLimitService=forgotPasswordRateLimitService;
         this.sessionRegistry=sessionRegistry;
+        this.cloudinaryService=cloudinaryService;
     }
 
     private String hashResetToken(String token) {
@@ -757,6 +761,97 @@ public class UserController {
     }
 
     private void savePhoto(User user, MultipartFile photo) throws IOException {
+
+        if (photo == null || photo.isEmpty()) {
+            return;
+        }
+
+        // Maximum file size: 5 MB
+        if (photo.getSize() > 5L * 1024 * 1024) {
+            throw new IllegalArgumentException(
+                    "Profile photo size must not exceed 5 MB."
+            );
+        }
+
+        String contentType = photo.getContentType();
+
+        if (!"image/jpeg".equalsIgnoreCase(contentType)
+                && !"image/png".equalsIgnoreCase(contentType)) {
+            throw new IllegalArgumentException(
+                    "Only JPG and PNG images are allowed."
+            );
+        }
+
+        byte[] imageBytes = photo.getBytes();
+
+        // Verify actual image format and dimensions
+        try (ImageInputStream input = ImageIO.createImageInputStream(
+                new ByteArrayInputStream(imageBytes))) {
+
+            if (input == null) {
+                throw new IllegalArgumentException("Invalid image file.");
+            }
+
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+
+            if (!readers.hasNext()) {
+                throw new IllegalArgumentException("Invalid image file.");
+            }
+
+            ImageReader reader = readers.next();
+
+            try {
+                reader.setInput(input);
+
+                String format = reader.getFormatName();
+
+                boolean isJpeg = "JPEG".equalsIgnoreCase(format)
+                        && "image/jpeg".equalsIgnoreCase(contentType);
+
+                boolean isPng = "PNG".equalsIgnoreCase(format)
+                        && "image/png".equalsIgnoreCase(contentType);
+
+                if (!isJpeg && !isPng) {
+                    throw new IllegalArgumentException(
+                            "Image content does not match JPG or PNG format."
+                    );
+                }
+
+                int width = reader.getWidth(0);
+                int height = reader.getHeight(0);
+
+                long totalPixels = (long) width * height;
+
+                if (width <= 0 || height <= 0
+                        || width > 6000 || height > 6000
+                        || totalPixels > 25_000_000L) {
+
+                    throw new IllegalArgumentException(
+                            "Image dimensions are too large."
+                    );
+                }
+
+                BufferedImage decodedImage = reader.read(0);
+
+                if (decodedImage == null) {
+                    throw new IllegalArgumentException("Invalid image file.");
+                }
+
+            } finally {
+                reader.dispose();
+            }
+        }
+
+        // Upload validated profile photo to Cloudinary
+        String imageUrl = cloudinaryService.uploadImage(
+                photo,
+                "annsavak/owners"
+        );
+
+        user.setOwnerPhoto(imageUrl);
+    }
+
+   /* private void savePhoto(User user, MultipartFile photo) throws IOException {
         if (photo == null || photo.isEmpty()) {
             return;
         }
@@ -855,5 +950,5 @@ public class UserController {
         }
 
         user.setOwnerPhoto(fileName);
-    }
+    }*/
 }

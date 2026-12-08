@@ -1635,7 +1635,7 @@
                 <div class="food-photo">
                     <!-- Uses the existing Food.image field; a broken image falls back to the placeholder -->
                     <img th:if="${food.image != null and !#strings.isEmpty(food.image)}"
-                         th:src="@{'/uploads/' + ${food.image}}"
+                         th:src="${#strings.startsWith(food.image, 'http') ? food.image : '/uploads/' + food.image}"
                          th:alt="${food.foodName}"
                          loading="lazy"
                          onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
