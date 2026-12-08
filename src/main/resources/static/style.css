@@ -98,3 +98,32 @@ body {
 .form-link:hover {
     text-decoration: underline;
 }
+
+.input-wrapper {
+    position: relative;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 5px;
+    z-index: 2;
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid #4caf50;
+    border-radius: 5px;
+}
+
+/* Keep password text away from eye icon */
+
+.input-wrapper input[type="password"],
+.input-wrapper input[type="text"] {
+    padding-right: 48px;
+}
